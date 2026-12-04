@@ -50,7 +50,22 @@ Pulso debe conservar independencia operativa, de despliegue y de datos, siguiend
 - Preparar contratos compatibles para catálogo, pedidos, fidelización e identidad laboral donde corresponda, sin duplicar innecesariamente responsabilidades de Pass o Ánima.
 - Proteger operaciones monetarias, autorización por organización/sede, trazabilidad e historial; prevenir duplicados en integraciones.
 
-## 5. Procedimiento obligatorio de desarrollo
+## 5. Pedidos online, modalidades de servicio y facturación integrada con Pass
+
+Pulso no es únicamente el POS de ventas presenciales: debe poder recibir y procesar ventas originadas en Pass y Pass Admin, y gestionar su facturación sin volver a capturar el pedido manualmente. Este es un requisito de arquitectura de la independización, no una dependencia obligatoria para operar Pulso.
+
+- Pass Admin debe poder crear/gestionar pedidos online y solicitar directamente a Pulso su recepción, procesamiento y facturación, de forma manual o automatizada según las reglas de negocio futuras. Auditar y reutilizar primero los flujos existentes de pedidos, POS, pagos, salón y scanner de Pulso, Vento OS y Pass.
+- Contemplar domicilio (dirección, despacho, entrega), recogida en caja/para llevar (sede, identificación, horario y entrega), consumo en sitio (mesa, comandas y servicio) y reserva de mesa (disponibilidad, horario, capacidad y pedido anticipado opcional). No confundir modalidad de servicio con canal de venta. Una reserva sin pedido o venta no debe generar automáticamente una factura.
+- Pass conserva la gestión comercial del pedido online y los pagos originados en su canal; Pulso recibe una referencia estable al pedido, lo vincula a su operación local y gestiona la venta y el flujo de facturación. La emisión fiscal debe utilizar un mecanismo/proveedor habilitado y verificable, cuya selección y reglas se definirán tras auditar el sistema vigente. No asumir que ya existe facturación electrónica ni sustituir el sistema actual sin un plan de transición.
+- Separar los estados de pedido, pago, preparación/entrega y facturación. Un pedido pagado online no se debe cobrar nuevamente ni registrar como efectivo de caja; aceptar pagos pendientes, anticipados, parciales o mixtos según capacidades validadas y conciliar las referencias de pago. Si se agrega consumo en sitio, vincularlo al pedido y saldo correspondiente sin duplicar cargos.
+- El contrato de integración debe conservar organización/sede, identificador de origen, canal, modalidad, productos/variantes/personalizaciones, cantidades, precios e impuestos históricos, descuentos, cargos de entrega, moneda, total, datos de cliente/facturación necesarios, referencias y estado de pagos, y metadatos de entrega o reserva cuando apliquen. Verificar mapeos de catálogo y sede; no recalcular silenciosamente los importes acordados en Pass.
+- Pulso debe devolver a Pass la referencia de venta, estado de recepción/operación, estado de facturación, identificador o documento de factura cuando esté disponible y resultados de entrega, cancelaciones o ajustes cuando corresponda. Pass Admin debe poder consultar el resultado, detectar errores y reintentar sin crear otra venta o factura.
+- Prevenir duplicados con identificadores de origen, idempotencia, trazabilidad, conciliación y reintentos seguros; si existe incertidumbre sobre la emisión de una factura, consultar/conciliar antes de volver a solicitarla. Distinguir pedido, venta, pago y documento fiscal; evitar doble contabilización entre canales. Gestionar anulaciones, devoluciones y notas de ajuste según las reglas aplicables, conservando auditoría.
+- Para reservas, Pulso debe controlar la disponibilidad operativa de sus mesas y confirmar o rechazar solicitudes de Pass sin sobreasignación. Las reservas y sus consumos/pagos deberán vincularse cuando corresponda.
+- Mantener APIs/eventos explícitos, autenticados, autorizados por organización/sede y versionados, con sincronización y recuperación ante fallos. El POS presencial debe continuar operando sin Pass; no introducir acceso directo a su base de datos.
+- Tratar la facturación de ventas online como una capacidad prioritaria del diseño de Pulso, no como una mejora tardía. Validar como mínimo pedidos online pagados y pendientes de cobro, domicilio, recogida, consumo en mesa, reservas, reintentos y prevención de doble cobro/facturación. Los contratos definitivos, proveedor fiscal, momento de emisión y flujos existentes se deberán verificar antes de implementar.
+
+## 6. Procedimiento obligatorio de desarrollo
 
 Antes de desarrollar una funcionalidad relevante, registrar en el plan, documentación técnica o PR:
 
