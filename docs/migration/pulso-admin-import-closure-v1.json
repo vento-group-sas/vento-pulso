@@ -1,0 +1,572 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Recursively resolved literal static imports, exports and relative/alias targets against frozen tree; no compiler, nonliteral import or runtime closure claim.",
+  "roots": [
+    "pass-admin/src/components/admin/access-state.tsx",
+    "pass-admin/src/components/admin/admin-header.tsx",
+    "pass-admin/src/components/admin/admin-icon.tsx",
+    "pass-admin/src/components/admin/admin-shell.tsx",
+    "pass-admin/src/components/admin/data-state.tsx",
+    "pass-admin/src/components/admin/live-preview-layout.tsx",
+    "pass-admin/src/components/admin/navigation-card.tsx",
+    "pass-admin/src/components/admin/operational-site-picker.tsx",
+    "pass-admin/src/components/admin/operational-workspace-chooser.tsx",
+    "pass-admin/src/app/layout.tsx",
+    "pass-admin/src/app/globals.css",
+    "pass-admin/src/app/page.tsx",
+    "pass-admin/src/lib/admin/navigation.ts",
+    "pass-admin/src/app/login/page.tsx",
+    "pass-admin/src/proxy.ts"
+  ],
+  "files": [
+    {
+      "path": "pass-admin/src/components/admin/access-state.tsx",
+      "blob": "362a24bcb252c1f216c82c5acf3aec14ff5ff888",
+      "edges": [
+        {
+          "specifier": "next/image",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "next/link",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [
+        {
+          "url": "/vento-logo.svg",
+          "source": "pass-admin/public/vento-logo.svg",
+          "exists": true
+        }
+      ],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/admin-header.tsx",
+      "blob": "7dd0a173446eea574ede2564e56ee6a394f98b47",
+      "edges": [
+        {
+          "specifier": "react",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/admin-icon.tsx",
+      "blob": "d6379e8a2f4d51ad6310d4672f8732ccea8d10b2",
+      "edges": [
+        {
+          "specifier": "@/lib/admin/navigation",
+          "target": "pass-admin/src/lib/admin/navigation.ts",
+          "kind": "local"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/admin-shell.tsx",
+      "blob": "98cb03aadd6f6120cef9c2651279f1c2d5f0d866",
+      "edges": [
+        {
+          "specifier": "next/image",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "next/link",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "@/lib/admin/navigation",
+          "target": "pass-admin/src/lib/admin/navigation.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/lib/admin/operational-capabilities",
+          "target": "pass-admin/src/lib/admin/operational-capabilities.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/lib/admin/operational-site",
+          "target": "pass-admin/src/lib/admin/operational-site.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "./admin-icon",
+          "target": "pass-admin/src/components/admin/admin-icon.tsx",
+          "kind": "local"
+        }
+      ],
+      "assets": [
+        {
+          "url": "/vento-logo.svg",
+          "source": "pass-admin/public/vento-logo.svg",
+          "exists": true
+        }
+      ],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/data-state.tsx",
+      "blob": "1ea1f367cee8128f33679b3b90200be9d2085caa",
+      "edges": [
+        {
+          "specifier": "next/link",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/live-preview-layout.tsx",
+      "blob": "03a1899a32f0dd339f0945ef7b6bd0204ab798b5",
+      "edges": [
+        {
+          "specifier": "react",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/navigation-card.tsx",
+      "blob": "6acee36ea783b3f0e0b4023af07861c1b4864ccb",
+      "edges": [
+        {
+          "specifier": "next/link",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "./admin-icon",
+          "target": "pass-admin/src/components/admin/admin-icon.tsx",
+          "kind": "local"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/operational-site-picker.tsx",
+      "blob": "75a02ad0e8260c9b42bc219ec50782ada9ac47e0",
+      "edges": [
+        {
+          "specifier": "react",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/components/admin/operational-workspace-chooser.tsx",
+      "blob": "1a6d1e20005aa9e29da3b94be4de18ecab66d8d0",
+      "edges": [
+        {
+          "specifier": "@/lib/admin/operational-site",
+          "target": "pass-admin/src/lib/admin/operational-site.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/lib/admin/operational-capabilities",
+          "target": "pass-admin/src/lib/admin/operational-capabilities.ts",
+          "kind": "local"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/app/layout.tsx",
+      "blob": "77fc6cdd8f9da394348b1dd12e19994f510a703d",
+      "edges": [
+        {
+          "specifier": "next",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "./globals.css",
+          "target": "pass-admin/src/app/globals.css",
+          "kind": "local"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/app/globals.css",
+      "blob": "b3ffa1d21e55ea99b83bda2af1c3125ca474ea2c",
+      "edges": [
+        {
+          "specifier": "tailwindcss",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/app/page.tsx",
+      "blob": "c6d20880b3f7a5920a4884bed524642eefb6a943",
+      "edges": [
+        {
+          "specifier": "next/navigation",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "@/components/admin/access-state",
+          "target": "pass-admin/src/components/admin/access-state.tsx",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/components/admin/admin-header",
+          "target": "pass-admin/src/components/admin/admin-header.tsx",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/components/admin/admin-shell",
+          "target": "pass-admin/src/components/admin/admin-shell.tsx",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/lib/admin/access",
+          "target": "pass-admin/src/lib/admin/access.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/lib/admin/navigation",
+          "target": "pass-admin/src/lib/admin/navigation.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/components/admin/data-state",
+          "target": "pass-admin/src/components/admin/data-state.tsx",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/components/admin/navigation-card",
+          "target": "pass-admin/src/components/admin/navigation-card.tsx",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/components/admin/operational-workspace-chooser",
+          "target": "pass-admin/src/components/admin/operational-workspace-chooser.tsx",
+          "kind": "local"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/navigation.ts",
+      "blob": "ca5ce3f0b5df70a375768ad30d137f09b88899d7",
+      "edges": [],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/app/login/page.tsx",
+      "blob": "3ff59afe2f3dc0a32f337b439ea6585797a3a9ee",
+      "edges": [
+        {
+          "specifier": "next/image",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "next/link",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "@/lib/supabase/client",
+          "target": "pass-admin/src/lib/supabase/client.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@/lib/admin/operational-site",
+          "target": "pass-admin/src/lib/admin/operational-site.ts",
+          "kind": "local"
+        }
+      ],
+      "assets": [
+        {
+          "url": "/vento-logo.svg",
+          "source": "pass-admin/public/vento-logo.svg",
+          "exists": true
+        }
+      ],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/proxy.ts",
+      "blob": "e0a11981c8e8133d59e91d682a18db6a8fff7af3",
+      "edges": [
+        {
+          "specifier": "@/lib/supabase/config",
+          "target": "pass-admin/src/lib/supabase/config.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@supabase/ssr",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "next/server",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "assets": [],
+      "rpc": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/operational-capabilities.ts",
+      "blob": "7294326dbe3d1a2db6f76f9c37193d5dce02c8ce",
+      "edges": [],
+      "rpc": [],
+      "envNames": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/operational-site.ts",
+      "blob": "83fba4941bb035777e35f4715a58dcdcf00a6577",
+      "edges": [
+        {
+          "specifier": "react",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "rpc": [],
+      "envNames": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/access.ts",
+      "blob": "5dfd211037e1a7de4bb1c7fa66f10c9fc6a36196",
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "@/lib/supabase/server",
+          "target": "pass-admin/src/lib/supabase/server.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "./catalog-consult",
+          "target": "pass-admin/src/lib/admin/catalog-consult.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "./operational-access",
+          "target": "pass-admin/src/lib/admin/operational-access.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "./operational-capabilities",
+          "target": "pass-admin/src/lib/admin/operational-capabilities.ts",
+          "kind": "local"
+        }
+      ],
+      "rpc": [
+        "pass_admin_is_member",
+        "pass_can_manage_sites",
+        "pass_operational_access_context_v1",
+        "pass_operational_access_context_v2",
+        "pass_catalog_consult_sites_v1",
+        "pass_catalog_product_content_sites_v1"
+      ],
+      "envNames": []
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/client.ts",
+      "blob": "c2dd798b66d6fefa9cf7718174585f2b574b950a",
+      "edges": [
+        {
+          "specifier": "@/lib/supabase/config",
+          "target": "pass-admin/src/lib/supabase/config.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@supabase/ssr",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "rpc": [],
+      "envNames": []
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/config.ts",
+      "blob": "20e10b311d2a3f130d65ca0df002a87251536233",
+      "edges": [],
+      "rpc": [],
+      "envNames": [
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+      ]
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/server.ts",
+      "blob": "1d0edd125d6af9c399ddd49f0ae158f834d233cb",
+      "edges": [
+        {
+          "specifier": "@/lib/supabase/config",
+          "target": "pass-admin/src/lib/supabase/config.ts",
+          "kind": "local"
+        },
+        {
+          "specifier": "@supabase/ssr",
+          "target": null,
+          "kind": "package"
+        },
+        {
+          "specifier": "next/headers",
+          "target": null,
+          "kind": "package"
+        }
+      ],
+      "rpc": [],
+      "envNames": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/catalog-consult.ts",
+      "blob": "76c77a32b19ac627a3a15ed197eea591f1d1b15b",
+      "edges": [],
+      "rpc": [],
+      "envNames": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/operational-access.ts",
+      "blob": "be58c157284c7fa4f24175db066ae7042a113018",
+      "edges": [],
+      "rpc": [],
+      "envNames": []
+    }
+  ],
+  "summary": {
+    "files": 23,
+    "edges": 49,
+    "remaining": [
+      "pass-admin/src/lib/supabase/config.ts"
+    ],
+    "unresolved": [],
+    "errors": [],
+    "packages": [
+      "next/image",
+      "next/link",
+      "react",
+      "next",
+      "tailwindcss",
+      "next/navigation",
+      "@supabase/ssr",
+      "next/server",
+      "server-only",
+      "next/headers"
+    ],
+    "additional": [
+      {
+        "path": "pass-admin/src/lib/admin/operational-capabilities.ts",
+        "edges": [],
+        "rpc": [],
+        "envNames": []
+      },
+      {
+        "path": "pass-admin/src/lib/admin/operational-site.ts",
+        "edges": [
+          "react"
+        ],
+        "rpc": [],
+        "envNames": []
+      },
+      {
+        "path": "pass-admin/src/lib/admin/access.ts",
+        "edges": [
+          "server-only",
+          "@/lib/supabase/server",
+          "./catalog-consult",
+          "./operational-access",
+          "./operational-capabilities"
+        ],
+        "rpc": [
+          "pass_admin_is_member",
+          "pass_can_manage_sites",
+          "pass_operational_access_context_v1",
+          "pass_operational_access_context_v2",
+          "pass_catalog_consult_sites_v1",
+          "pass_catalog_product_content_sites_v1"
+        ],
+        "envNames": []
+      },
+      {
+        "path": "pass-admin/src/lib/supabase/client.ts",
+        "edges": [
+          "@/lib/supabase/config",
+          "@supabase/ssr"
+        ],
+        "rpc": [],
+        "envNames": []
+      },
+      {
+        "path": "pass-admin/src/lib/supabase/config.ts",
+        "edges": [],
+        "rpc": [],
+        "envNames": [
+          "NEXT_PUBLIC_SUPABASE_URL",
+          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+        ]
+      },
+      {
+        "path": "pass-admin/src/lib/supabase/server.ts",
+        "edges": [
+          "@/lib/supabase/config",
+          "@supabase/ssr",
+          "next/headers"
+        ],
+        "rpc": [],
+        "envNames": []
+      },
+      {
+        "path": "pass-admin/src/lib/admin/catalog-consult.ts",
+        "edges": [],
+        "rpc": [],
+        "envNames": []
+      },
+      {
+        "path": "pass-admin/src/lib/admin/operational-access.ts",
+        "edges": [],
+        "rpc": [],
+        "envNames": []
+      }
+    ]
+  }
+}
