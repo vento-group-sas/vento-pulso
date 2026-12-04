@@ -1,0 +1,177 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Source bodies read, literal RPC and imports; not full transitive graph. No execution.",
+  "files": [
+    {
+      "path": "pass-admin/src/app/orders/desk.tsx",
+      "blob": "a2ba236b5e1c719d6fb078b2e9b6d9fa1a75da8a",
+      "imports": [
+        "react",
+        "@/lib/supabase/client",
+        "@/lib/admin/operational-site",
+        "@/components/admin/operational-site-picker",
+        "./order-instructions",
+        "./preparation-choices",
+        "./order-print",
+        "./delivery-financials",
+        "./delivery-dispatch-panel",
+        "./orders-chat-inbox",
+        "./order-desk-state",
+        "@/lib/admin/operational-capabilities"
+      ],
+      "calls": [
+        "rpc:pass_order_admin_list_v2",
+        "rpc:pass_order_admin_detail",
+        "schema:pass",
+        "from:order_site_signals",
+        "rpc:pass_archive_wompi_review",
+        "rpc:pass_register_manual_refund",
+        "rpc:pass_manage_manual_refund",
+        "rpc:pass_order_admin_transition",
+        "rpc:pass_order_report_shortages"
+      ],
+      "exports": [
+        "export type Site=CapabilitySite;",
+        "export function OrdersDesk({sites,workspaceSites,userId,canManage=false}:{sites:Site[];workspaceSites:Site[];userId:string;canManage?:boolean}){"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/page.tsx",
+      "blob": "243deecc9d612399ee015d44834b3dfbf939c223",
+      "imports": [
+        "@/components/admin/access-state",
+        "@/components/admin/admin-header",
+        "@/components/admin/admin-shell",
+        "@/components/admin/data-state",
+        "@/lib/admin/access",
+        "./desk"
+      ],
+      "calls": [],
+      "exports": [
+        "export const dynamic=\"force-dynamic\";",
+        "export default async function OrdersPage(){"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/order-desk-state.ts",
+      "blob": "b16515725ea952f10d25492493c6142cc51c8535",
+      "imports": [],
+      "calls": [],
+      "exports": [
+        "export type OrderOperation = {",
+        "export function availableOrderActions(order:OrderOperation):string[]{",
+        "export function orderStatusLabel(fulfillmentType:string,status:string):string|null{",
+        "export function requiresHandoffConfirmation(order:OrderOperation,next:string):boolean{",
+        "export function handoffActionLabel(fulfillmentType:string,next:string):string|null{",
+        "export function handoffAuditReason(fulfillmentType:string):string|null{",
+        "export type OrderDraftState = {",
+        "export function hasUnsavedOrderDraft(draft:OrderDraftState):boolean{",
+        "export function orderRevisionChanged(",
+        "export function orderNextStep(order:OrderOperation):string|null{",
+        "export function reconcileOrderRefresh<T extends {order:{id:string;operation_revision:string}}>(",
+        "export type QueueOrder={id:string;status:string;payment_status:string;phase_deadline_at:string|null;created_at:string;fulfillment_type:string;requested_at:string|null};",
+        "export function orderUrgency(row:Pick<QueueOrder,\"payment_status\"|\"phase_deadline_at\">,now:number){",
+        "export function prioritizeOrders<T extends QueueOrder>(rows:T[],now:number):T[]{",
+        "export function paidOperationalDelay(order:{status:string;payment_status:string;fulfillment_type:string;requested_at:string|null;paid_at?:string|null;payment_reconciliation_overdue?:boolean;refund_pen",
+        "export const serviceModes=[\"pickup\",\"on_premise\",\"delivery\"] as const;",
+        "export type ServiceMode=typeof serviceModes[number];",
+        "export type ServiceFilter=ServiceMode|\"all\";",
+        "export const serviceLabels:Record<ServiceFilter,string>={all:\"Todos\",pickup:\"Recoger\",on_premise:\"En sitio\",delivery:\"Domicilio\"};",
+        "export function parseQueueMetadata(value:unknown){",
+        "export function orderQueueSection(status:string):\"operation\"|\"reconciliation\"|\"history\"{",
+        "export function manualRefundCents(value:string):number|null{",
+        "export function manualVoidConfirmation(r:{status:string;void_verified?:boolean;transaction_id:string;amount_in_cents:number}){"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/preparation-choices.ts",
+      "blob": "1e26192b1eb93022c6684f0d4a735019a3928eca",
+      "imports": [],
+      "calls": [],
+      "exports": [
+        "export type PreparationOption={",
+        "export type PreparationUnit={item_name:string;options:PreparationOption[]};",
+        "export type PreparationChoice={",
+        "export function preparationChoices(unit:PreparationUnit,parentTotal:number|null,depth=0):PreparationChoice[]{"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/order-print-contract.ts",
+      "blob": "b06638a48162fdd6b558f94d9d0ec859ad34c1c0",
+      "imports": [],
+      "calls": [],
+      "exports": [
+        "export type PrintFormat=\"customer\"|\"courier\"|\"internal\";",
+        "export type PrintRow={label:string;value?:string|null;amount_cop?:number|null};",
+        "export type PrintProjection={order_id:string;revision:string;format:PrintFormat;title:string;site_name:string;created_at:string;reference:string;rows:PrintRow[];payment_label:\"Pago aprobado\";footer:\"D",
+        "export function decodePrintProjection(v:unknown,orderId:string,revision:string,format:PrintFormat):PrintProjection{",
+        "export const printMoney=(v:number)=>v.toLocaleString(\"es-CO\",{style:\"currency\",currency:\"COP\",maximumFractionDigits:2});",
+        "export const printDate=(v:string)=>new Date(v).toLocaleString(\"es-CO\",{timeZone:\"America/Bogota\"});",
+        "export function printRowText(row:PrintRow){return row.amount_cop!==undefined&&row.amount_cop!==null?printMoney(row.amount_cop):row.value??\"\";}"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/order-print-document.ts",
+      "blob": "ea807aa27c17658b7e258e1f9b74ef9518aefdc3",
+      "imports": [
+        "./order-print-contract"
+      ],
+      "calls": [],
+      "exports": [
+        "export function renderPrintDocument(doc:Document,data:PrintProjection,width:\"58\"|\"80\"){"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/order-instructions-contract.ts",
+      "blob": "a81be12eab7574370117cc2894d513cafa6db9a0",
+      "imports": [],
+      "calls": [],
+      "exports": [
+        "export type Instructions=",
+        "export function parseOrderInstructions(raw:unknown,id:string):Instructions{",
+        "export function contactInstruction(g:Gift):string{"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/delivery-dispatch-panel.tsx",
+      "blob": "938ae7b68ef1c1e731961f47b7585a812aae0eb9",
+      "imports": [
+        "react",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "rpc:pass_delivery_admin_dispatch",
+        "rpc:pass_dispatch_external_delivery",
+        "rpc:pass_resume_external_delivery",
+        "rpc:pass_replace_external_delivery_link"
+      ],
+      "exports": [
+        "export function DeliveryDispatchPanel({siteId,orderId,operationRevision,deliverySnapshot,onUpdated,stale=false,canDispatch,canManageLink}:Props){"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "pass-admin/src/app/orders/delivery-financials.tsx",
+      "blob": "b709df415c04d2ca5e2664c57cf8d328ba8db51d",
+      "imports": [
+        "react",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "rpc:pass_get_order_delivery_financials"
+      ],
+      "exports": [
+        "export function DeliveryFinancials({siteId,orderId,revision,fee,status,paymentStatus,blocked}:{siteId:string;orderId:string;revision:string;fee:number;status:string;paymentStatus:string;blocked:boolea"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    }
+  ]
+}
