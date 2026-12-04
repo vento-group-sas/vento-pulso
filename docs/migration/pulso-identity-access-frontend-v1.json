@@ -1,0 +1,212 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "files": [
+    {
+      "path": "pass-admin/src/app/access/actions.ts",
+      "blob": "3740fef4d82ebd9a92f06f50e3486d05ff2877c5",
+      "imports": [
+        "next/navigation",
+        "next/cache",
+        "@/lib/admin/access",
+        "@/lib/supabase/invitations",
+        "node:crypto",
+        "../../../../src/utils/passInputValidation"
+      ],
+      "calls": [
+        "rpc:pass_save_staff_access",
+        "rpc:pass_list_staff_access",
+        "schema:pass",
+        "from:audit_events"
+      ],
+      "auth": [
+        ".auth.admin.inviteUserByEmail"
+      ],
+      "exports": [
+        "saveStaffAccess",
+        "inviteStaffAccount"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/access/page.tsx",
+      "blob": "26b63e55ec5de1ead62dc1b21d190be212bb654c",
+      "imports": [
+        "next/link",
+        "@/components/admin/access-state",
+        "@/components/admin/admin-header",
+        "@/components/admin/admin-shell",
+        "@/lib/admin/access",
+        "./actions",
+        "@/lib/supabase/invitations"
+      ],
+      "calls": [
+        "rpc:pass_list_staff_access",
+        "rpc:pass_custom_role_console_v1"
+      ],
+      "auth": [],
+      "exports": [
+        "dynamic"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/access/roles/actions.ts",
+      "blob": "246cccae6ef3ae12d98dc678b4af196e0a3c6391",
+      "imports": [
+        "next/navigation",
+        "next/cache",
+        "@/lib/admin/access",
+        "@/lib/admin/custom-role-console"
+      ],
+      "calls": [
+        "rpc:pass_custom_role_console_v1",
+        "rpc:pass_save_custom_role_v1",
+        "rpc:pass_archive_custom_role_v1",
+        "rpc:pass_custom_role_account_lookup_v1",
+        "rpc:pass_save_custom_assignment_v1",
+        "rpc:pass_approve_custom_assignment_v1"
+      ],
+      "auth": [],
+      "exports": [
+        "saveCustomRole"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/access/roles/page.tsx",
+      "blob": "0de9fd6058e3e98f73ab030f559c9a8f7843bb69",
+      "imports": [
+        "next/link",
+        "@/components/admin/access-state",
+        "@/components/admin/admin-header",
+        "@/components/admin/admin-shell",
+        "@/components/admin/data-state",
+        "@/lib/admin/access",
+        "@/lib/admin/custom-role-console",
+        "./actions",
+        "./permission-picker"
+      ],
+      "calls": [
+        "rpc:pass_custom_role_console_v1"
+      ],
+      "auth": [],
+      "exports": [
+        "dynamic"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/access/roles/permission-picker.tsx",
+      "blob": "519f0952af3be6263b84d442f8f5b78ec64f73e3",
+      "imports": [
+        "react",
+        "@/lib/admin/custom-role-console"
+      ],
+      "calls": [],
+      "auth": [],
+      "exports": [
+        "RolePermissionPicker"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/admin/access.ts",
+      "blob": "5dfd211037e1a7de4bb1c7fa66f10c9fc6a36196",
+      "imports": [
+        "server-only",
+        "@/lib/supabase/server",
+        "./catalog-consult",
+        "./operational-access",
+        "./operational-capabilities"
+      ],
+      "calls": [
+        "rpc:pass_admin_is_member",
+        "rpc:pass_can_manage_sites",
+        "rpc:pass_operational_access_context_v1",
+        "rpc:pass_operational_access_context_v2",
+        "rpc:pass_catalog_consult_sites_v1",
+        "rpc:pass_catalog_product_content_sites_v1"
+      ],
+      "auth": [
+        ".auth.getUser"
+      ],
+      "exports": [
+        "getAdminAccess",
+        "getOperationalAccess",
+        "getOperationalCapabilityAccess",
+        "getCatalogContentSiteIds"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/admin/custom-role-console.ts",
+      "blob": "ed91a17a4fe212ef23c21830cf2df29339fd71d8",
+      "imports": [],
+      "calls": [],
+      "auth": [],
+      "exports": [
+        "rolePermissionGroups",
+        "rolePermissionLabels",
+        "CustomRole",
+        "CustomAssignment",
+        "RoleConsole",
+        "isUuid",
+        "decodeRoleConsole",
+        "supportedRole",
+        "assignmentStatus",
+        "permissionDependencies"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/admin/operational-access.ts",
+      "blob": "be58c157284c7fa4f24175db066ae7042a113018",
+      "imports": [],
+      "calls": [],
+      "auth": [],
+      "exports": [
+        "OrderSite",
+        "LoyaltySite",
+        "OperationalAccess",
+        "decodeOperationalAccess"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/admin/operational-capabilities.ts",
+      "blob": "7294326dbe3d1a2db6f76f9c37193d5dce02c8ce",
+      "imports": [],
+      "calls": [],
+      "auth": [],
+      "exports": [
+        "operationalPermissions",
+        "OperationalPermission",
+        "CapabilitySite",
+        "OperationalCapabilityContext",
+        "decodeOperationalCapabilities",
+        "hasCapabilities",
+        "operationalWorkspaces",
+        "canTransitionOrder"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/admin/operational-site.ts",
+      "blob": "83fba4941bb035777e35f4715a58dcdcf00a6577",
+      "imports": [
+        "react"
+      ],
+      "calls": [],
+      "auth": [],
+      "exports": [
+        "rememberedOperationalSite",
+        "resolveOperationalSite",
+        "clearOperationalWorkspace",
+        "useOperationalPreference",
+        "useOperationalSite"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    }
+  ]
+}
