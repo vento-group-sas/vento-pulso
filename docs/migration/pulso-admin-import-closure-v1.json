@@ -476,9 +476,7 @@
   "summary": {
     "files": 23,
     "edges": 49,
-    "remaining": [
-      "pass-admin/src/lib/supabase/config.ts"
-    ],
+    "remaining": [],
     "unresolved": [],
     "errors": [],
     "packages": [
@@ -567,6 +565,8 @@
         "rpc": [],
         "envNames": []
       }
-    ]
+    ],
+    "local_edges": 26,
+    "local_targets_not_read": []
   }
 }
