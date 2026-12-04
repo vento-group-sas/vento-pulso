@@ -1,0 +1,848 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "SELECT metadata and prosrc on Pass DEV; compare textual bodies after trim/CRLF normalization only, not equivalence of full DDL. No live bodies or user data published. Lexical refs not transitive proof.",
+  "files": [
+    {
+      "path": "supabase/migrations/20261116214112_pass_core_access.sql",
+      "blob": "308e237821e24fcefd54e72d35b3c5257daf8413",
+      "functions": [
+        "pass.touch_updated_at"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261116234911_pass_admin_membership.sql",
+      "blob": "1f7fe67016d600ff1829ece0d7e7a17df61ea760",
+      "functions": [
+        "public.pass_admin_is_member"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261119212130_pass_staff_access.sql",
+      "blob": "e9b4df03a74dcef901d9bcd3b7fbd3c983caea9c",
+      "functions": [
+        "pass_private.list_staff_access",
+        "pass_private.save_staff_access",
+        "public.pass_list_staff_access",
+        "public.pass_save_staff_access"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261120141212_pass_site_archive.sql",
+      "blob": "cdf7d831ecdb28422358e3447aef46d791c68641",
+      "functions": [
+        "pass_private.archive_scope_site",
+        "pass_private.archive_scope_visible",
+        "pass_private.guard_archived_site_write",
+        "pass_private.guard_archived_site_row",
+        "pass_private.can_operate_orders",
+        "pass_private.list_staff_access",
+        "pass_private.list_archived_sites",
+        "public.pass_list_archived_sites",
+        "pass_private.archive_site",
+        "public.pass_archive_site",
+        "pass_private.restore_site",
+        "public.pass_restore_site"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_access_administration_guards_v1.sql",
+      "blob": "5ace65c8dbf53b3eb5eec370bf501bf03f12438a",
+      "functions": [
+        "pass_private.list_staff_access",
+        "pass_private.save_staff_access"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_access_shadow_v1.sql",
+      "blob": "e362603710aec1d827cc4b3895b5a998088c6b65",
+      "functions": [
+        "pass_private.access_shadow_can"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+      "blob": "dae5b7c751ece376f378d56fda7878af38060d18",
+      "functions": [
+        "pass_private.custom_roles_require_owner",
+        "pass_private.custom_role_snapshot",
+        "pass_private.list_custom_roles_v1",
+        "pass_private.save_custom_role_v1",
+        "pass_private.save_custom_assignment_v1",
+        "pass_private.archive_custom_role_v1",
+        "pass_private.custom_role_candidate_can",
+        "public.pass_list_custom_roles_v1",
+        "public.pass_save_custom_role_v1",
+        "public.pass_save_custom_assignment_v1",
+        "public.pass_archive_custom_role_v1"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_role_console_v1.sql",
+      "blob": "e7bde56e7f74a30db4d78ae6ea7edda7fd591cf7",
+      "functions": [
+        "pass_private.custom_role_console_v1",
+        "pass_private.custom_role_account_lookup_v1",
+        "public.pass_custom_role_console_v1",
+        "public.pass_custom_role_account_lookup_v1"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+      "blob": "a2410e92078405cda616dffb9c2051294af9ec46",
+      "functions": [
+        "pass_private.custom_operational_permissions_v1",
+        "pass_private.operational_permission_can",
+        "pass_private.approve_custom_assignment_v1",
+        "public.pass_approve_custom_assignment_v1",
+        "pass_private.can_read_order_site_signal",
+        "pass_private.find_personal_benefit_receipt",
+        "pass_private.fulfill_personal_benefit",
+        "pass_private.fulfill_redemption",
+        "pass_private.identify_loyalty_customer",
+        "pass_private.list_custom_roles_v1",
+        "pass_private.list_operational_availability",
+        "pass_private.loyalty_sites",
+        "pass_private.operational_access_context_v1",
+        "pass_private.order_admin_detail",
+        "pass_private.order_admin_list",
+        "pass_private.order_admin_sites",
+        "pass_private.order_admin_transition",
+        "pass_private.order_report_shortages",
+        "pass_private.preview_personal_benefit",
+        "pass_private.preview_redemption",
+        "pass_private.record_loyalty_invoice",
+        "pass_private.save_custom_assignment_v1",
+        "pass_private.save_operational_availability"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_operational_access_context_v1.sql",
+      "blob": "697e27587ee44913ad66103f78899ad8990b39d4",
+      "functions": [
+        "pass_private.operational_access_context_v1",
+        "public.pass_operational_access_context_v1"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_operational_capability_context_v2.sql",
+      "blob": "76e64346d3be64630d1179b9d1da2a17293ccfed",
+      "functions": [
+        "pass_private.operational_access_context_v2",
+        "public.pass_operational_access_context_v2"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql",
+      "blob": "0bf0c74e6a23972e26df1ceb7f62509850dfcab7",
+      "functions": [
+        "pass_private.custom_delegable_permissions_v1",
+        "pass_private.catalog_consult_can",
+        "pass_private.catalog_consult_sites_v1",
+        "pass_private.catalog_consult_v1",
+        "public.pass_catalog_consult_sites_v1",
+        "public.pass_catalog_consult_v1",
+        "pass_private.approve_custom_assignment_v1",
+        "pass_private.list_custom_roles_v1"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_delegated_catalog_content_v1.sql",
+      "blob": "2bbe7bcca6fe941e8605e414c9055feeee437a4f",
+      "functions": [
+        "pass_private.custom_delegable_permissions_v1",
+        "pass_private.catalog_product_content_can",
+        "pass_private.catalog_product_content_sites_v1",
+        "pass_private.catalog_product_content_v1",
+        "pass_private.save_catalog_product_content_v1",
+        "public.pass_catalog_product_content_sites_v1",
+        "public.pass_catalog_product_content_v1",
+        "public.pass_save_catalog_product_content_v1"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "pass_private.access_shadow_can",
+      "args": "p_permission text, p_site uuid",
+      "definition_md5": "346cb951883ed2459e311e3718ced6f6",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_access_shadow_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass.staff_site_roles",
+        "pass_private.access_shadow_permissions",
+        "pass_private.access_shadow_role_permissions"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.approve_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid",
+      "definition_md5": "e1136883b0a401f4e953f233d3a13046",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+        "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.audit_events",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_custom_role_permissions",
+        "pass_private.access_custom_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.custom_delegable_permissions_v1",
+        "pass_private.custom_roles_require_owner"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.archive_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid",
+      "definition_md5": "b29e1cf2194d03c58e5a759e3e9206b7",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_custom_roles",
+        "pass_private.custom_role_snapshot",
+        "pass_private.custom_roles_require_owner"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.catalog_consult_sites_v1",
+      "args": "",
+      "definition_md5": "2ff9030f4aca853c7d4d403af086846d",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass.sites",
+        "pass_private.catalog_consult_can"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.catalog_product_content_sites_v1",
+      "args": "",
+      "definition_md5": "4b133b7837cdffe714f341428107c22f",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_delegated_catalog_content_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass.sites",
+        "pass_private.catalog_product_content_can"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.custom_operational_permissions_v1",
+      "args": "",
+      "definition_md5": "4d88b5c3cdc1f01e5ceb1316bcd23beb",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql"
+      ],
+      "lexical_refs": [
+        "pass.availability",
+        "pass.benefits",
+        "pass.loyalty",
+        "pass.orders"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.custom_role_account_lookup_v1",
+      "args": "p_email text",
+      "definition_md5": "09c8d57aa259d399d33c796d4eb2343e",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_role_console_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.custom_roles_require_owner"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.custom_role_candidate_can",
+      "args": "p_permission text, p_site uuid",
+      "definition_md5": "a42e3ab418710c062d219f0f412bf081",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.sites",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_custom_role_permissions",
+        "pass_private.access_custom_roles",
+        "pass_private.access_shadow_permissions"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.custom_role_console_v1",
+      "args": "",
+      "definition_md5": "d4b16d932c0a0bc6536843acd6baa9be",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_role_console_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_shadow_can",
+        "pass_private.list_custom_roles_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.custom_role_snapshot",
+      "args": "p_role uuid",
+      "definition_md5": "ce318c74899d3cd718bd434abb54e7f6",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.access_custom_role_permissions",
+        "pass_private.access_custom_roles"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.custom_roles_require_owner",
+      "args": "",
+      "definition_md5": "66469aa9290ebc69d792272f49078e4d",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.list_custom_roles_v1",
+      "args": "",
+      "definition_md5": "b3b69438c9e706c1fe5409175b3d5edc",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql"
+      ],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql"
+      ],
+      "lexical_refs": [
+        "pass.access",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_custom_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.access_shadow_permissions",
+        "pass_private.custom_delegable_permissions_v1",
+        "pass_private.custom_role_snapshot",
+        "pass_private.custom_roles_require_owner"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.list_staff_access",
+      "args": "",
+      "definition_md5": "890c97aadb03cd2d179fb5e05e22e1c0",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_access_administration_guards_v1.sql"
+      ],
+      "other_candidates": [
+        "supabase/migrations/20261119212130_pass_staff_access.sql",
+        "supabase/migrations/20261120141212_pass_site_archive.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass.staff_site_roles",
+        "pass_private.access_shadow_can"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.operational_access_context_v1",
+      "args": "",
+      "definition_md5": "74eb1cc69f4378b5a903d00d8ad9ae0f",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql"
+      ],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_operational_access_context_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.access",
+        "pass.admin",
+        "pass.availability",
+        "pass.loyalty",
+        "pass.orders",
+        "pass_private.access_shadow_can",
+        "pass_private.loyalty_sites",
+        "pass_private.operational_permission_can",
+        "pass_private.order_admin_sites",
+        "public.pass_admin_is_member",
+        "public.pass_can_manage_sites"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "pass_private.operational_access_context_v2",
+      "args": "",
+      "definition_md5": "72bea8651645b82df866eaece83a5cb2",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_operational_capability_context_v2.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.access",
+        "pass.admin",
+        "pass.benefits",
+        "pass.delivery",
+        "pass.orders",
+        "pass.payments",
+        "pass.site_settings",
+        "pass.sites",
+        "pass_private.access_shadow_can",
+        "pass_private.can_manage_delivery",
+        "pass_private.can_operate_loyalty",
+        "pass_private.custom_operational_permissions_v1",
+        "pass_private.operational_permission_can",
+        "pass_private.promotion_manager",
+        "public.pass_admin_is_member",
+        "public.pass_can_manage_sites"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.operational_permission_can",
+      "args": "p_permission text, p_site uuid",
+      "definition_md5": "865e66d40a74da9146d4a76483d670a8",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.availability",
+        "pass.benefits",
+        "pass.loyalty",
+        "pass.orders",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_custom_role_permissions",
+        "pass_private.access_custom_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.access_shadow_permissions",
+        "pass_private.can_operate_loyalty",
+        "pass_private.can_operate_orders",
+        "pass_private.custom_operational_permissions_v1"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.save_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid, p_requested boolean",
+      "definition_md5": "86b1da6e4844576d0916083bf34484ea",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.audit_events",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_custom_assignments",
+        "pass_private.access_custom_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.custom_roles_require_owner"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.save_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid, p_name text, p_description text, p_permissions text[]",
+      "definition_md5": "6a18e0f81fb155870299ccf995cef151",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [],
+      "other_candidates": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass_private.access_custom_role_permissions",
+        "pass_private.access_custom_roles",
+        "pass_private.access_shadow_permissions",
+        "pass_private.custom_role_snapshot",
+        "pass_private.custom_roles_require_owner"
+      ],
+      "state": "BODY_DIFF_OR_EXTRACTION_LIMIT"
+    },
+    {
+      "name": "pass_private.save_staff_access",
+      "args": "p_user uuid, p_email text, p_site uuid, p_role text, p_active boolean",
+      "definition_md5": "09fe122cd2c3a6ccf15d58f4c267cf5a",
+      "security_definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_access_administration_guards_v1.sql"
+      ],
+      "other_candidates": [
+        "supabase/migrations/20261119212130_pass_staff_access.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "auth.users",
+        "pass.access",
+        "pass.audit_events",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass.staff_site_roles",
+        "pass_private.access_shadow_can"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_admin_is_member",
+      "args": "",
+      "definition_md5": "2c007a145e366ec58b11c2dc73d1688e",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/migrations/20261116234911_pass_admin_membership.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.staff_global_roles"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_approve_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid",
+      "definition_md5": "3384d90d8d03ff3045f5ace9c4ca2c9d",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.approve_custom_assignment_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_archive_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid",
+      "definition_md5": "d3fc361509ca8b6a8f34df830731245f",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.archive_custom_role_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_can_manage_sites",
+      "args": "",
+      "definition_md5": "722a8f8490b679f156f3eb8d42666299",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [],
+      "other_candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.staff_global_roles"
+      ],
+      "state": "SOURCE_NOT_LOCATED_IN_SELECTED_FILES"
+    },
+    {
+      "name": "public.pass_catalog_consult_sites_v1",
+      "args": "",
+      "definition_md5": "cfbba085b8b4df2cc19f6b7b1a707091",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.catalog_consult_sites_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_catalog_product_content_sites_v1",
+      "args": "",
+      "definition_md5": "b51edb7feccc9d96ddb06c105d34bd47",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_delegated_catalog_content_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.catalog_product_content_sites_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_custom_role_account_lookup_v1",
+      "args": "p_email text",
+      "definition_md5": "33bc46e461feeb6ef3ce37780133d194",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_role_console_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.custom_role_account_lookup_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_custom_role_console_v1",
+      "args": "",
+      "definition_md5": "337af3a89f5ab000cdf88dc34203fc94",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_role_console_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.custom_role_console_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_list_custom_roles_v1",
+      "args": "",
+      "definition_md5": "84825bc4a0d8db3a3bf27cfdb4dc2e36",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.list_custom_roles_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_list_staff_access",
+      "args": "",
+      "definition_md5": "2b5d0fe5ad42ff712f3b972f15da604f",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/migrations/20261119212130_pass_staff_access.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.list_staff_access"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_operational_access_context_v1",
+      "args": "",
+      "definition_md5": "f8e5e1f416c0ef43329b38eecd8259fb",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_operational_access_context_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.operational_access_context_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_operational_access_context_v2",
+      "args": "",
+      "definition_md5": "6f48eba1a3734bc52ea607527d74ba59",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_operational_capability_context_v2.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.operational_access_context_v2"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_save_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid, p_requested boolean",
+      "definition_md5": "2973e29e54d2446ed2e5301643157c2e",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.save_custom_assignment_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_save_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid, p_name text, p_description text, p_permissions text[]",
+      "definition_md5": "06c8e44109461110009412860fa290a0",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.save_custom_role_v1"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    },
+    {
+      "name": "public.pass_save_staff_access",
+      "args": "p_user uuid, p_email text, p_site uuid, p_role text, p_active boolean",
+      "definition_md5": "6bb876fd633721f2349b8e26f36cfd8b",
+      "security_definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "body_match": [
+        "supabase/migrations/20261119212130_pass_staff_access.sql"
+      ],
+      "other_candidates": [],
+      "lexical_refs": [
+        "pass_private.save_staff_access"
+      ],
+      "state": "BODY_TEXT_MATCH_NOT_FULL_DDL"
+    }
+  ]
+}
