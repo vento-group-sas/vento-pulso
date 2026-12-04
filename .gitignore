@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Independent admin build artifacts
+/pulso-admin/node_modules/
+/pulso-admin/.next/
+/pulso-admin/out/
+/pulso-admin/coverage/
+/pulso-admin/build/

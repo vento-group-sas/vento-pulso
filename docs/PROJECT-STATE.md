@@ -16,3 +16,16 @@
 - Logo Pulso original 0ce59059ba4339ee72afe226751b7bd146e090df.
 - Lockfile recuperado: {"next":"16.4.6","react":"19.3.1","react-dom":"19.3.1","@supabase/ssr":"0.12.7","@supabase/supabase-js":"2.119.2","typescript":"5.9.3","tailwindcss":"4.3.5"}. No actualizado ni validado por instalación. Registro npm no resolvió DNS local (EAI_AGAIN); no se ejecutaron build, audit ni pruebas visuales. Revisar versiones estables y actualizar en entorno con npm, antes de cerrar E01.
 - Siguiente: shell, primitivas, aislamiento de compilación raíz, CI; después E02 usuarios y permisos. Sin BD ni infraestructura.
+
+## Segundo incremento E01
+
+- Componentes adicionales de Pass extraídos, shell adaptado a navegación explícita verificada localmente, sin montar hasta Auth/roles reales. Las rutas del POS existente siguen intactas. Preferencias sidebar aisladas. No hay login ni rutas operativas administrativas activas; el estado de acceso cerrado es intencional.
+- src/components/admin/admin-header.tsx : 7dd0a173446eea574ede2564e56ee6a394f98b47
+- src/components/admin/admin-icon.tsx : d6379e8a2f4d51ad6310d4672f8732ccea8d10b2
+- src/components/admin/data-state.tsx : 1ea1f367cee8128f33679b3b90200be9d2085caa
+- src/components/admin/navigation-card.tsx : 6acee36ea783b3f0e0b4023af07861c1b4864ccb
+- src/components/admin/live-preview-layout.tsx : 03a1899a32f0dd339f0945ef7b6bd0204ab798b5
+- src/components/admin/admin-shell.tsx : 98cb03aadd6f6120cef9c2651279f1c2d5f0d866
+- Configuración raíz excluye el subproyecto del typecheck/lint propios; el VENTO Required Gate conserva pruebas originales y añade npm ci, lint, typecheck, build y audit alto de Admin. No se ha ejecutado CI aún. No declarar E01 cerrado hasta corregir resultados y realizar revisión visual.
+- Dependencias recuperadas de Pass; Next 16.5.0 candidato estable detectado, confirmar dist-tags oficiales, compatibilidad y avisos antes de cerrar E01. No fabricar lockfile. No despliegue.
+- Próximo: verificar CI, resolver actualización de ambos proyectos en entorno con npm, completar E02 con sistema de usuarios local y navegación por capacidad real.

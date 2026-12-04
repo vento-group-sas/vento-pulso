@@ -96,6 +96,21 @@ jobs:
       - name: Ejecutar fachada p├║blica de pruebas
         run: npm test --silent
 
+      - name: Install Pulso Admin locked dependencies
+        if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: npm --prefix pulso-admin ci
+
+      - name: Check Pulso Admin
+        if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: |
+          npm --prefix pulso-admin run lint
+          npm --prefix pulso-admin run typecheck
+          npm --prefix pulso-admin run build
+
+      - name: Audit Pulso Admin dependencies
+        if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: npm --prefix pulso-admin audit --audit-level=high
+
   treq:
     name: Integridad y declaraci├│n TREQ
     runs-on: ubuntu-latest
