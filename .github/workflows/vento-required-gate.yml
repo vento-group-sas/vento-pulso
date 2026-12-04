@@ -100,9 +100,9 @@ jobs:
         if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
         run: npm --prefix pulso-admin ci
 
-      - name: Test Pulso Admin preferences
+      - name: Test Pulso Admin
         if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}
-        run: node --test pulso-admin/tests/sidebar-preference.test.mjs
+        run: node --test pulso-admin/tests/*.test.mjs
 
       - name: Lint Pulso Admin
         if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}

@@ -1,20 +1,25 @@
 import { redirect } from "next/navigation";
 import { AccessState } from "@/components/admin/access-state";
+import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminHeader } from "@/components/admin/admin-header";
+import { DataState } from "@/components/admin/data-state";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { getAdminAccess } from "@/lib/admin/access";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   if (!getSupabaseConfig()) redirect("/login");
-  let signedIn = false;
-  try {
-    const client = await createClient();
-    const { data, error } = await client.auth.getUser();
-    signedIn = !error && !!data.user;
-  } catch { /* Never grant access on an Auth failure. */ }
-  if (!signedIn) redirect("/login");
-  // Authenticated is not authorized. Local membership, roles and scopes
-  // are not yet installed. No shell or protected data is returned.
-  return <AccessState />;
+  const { user, member, canManage } = await getAdminAccess();
+  if (!user) redirect("/login");
+  if (!member) return <AccessState />;
+  return (
+    <AdminShell activeSection="overview" userEmail={user.email ?? "Mi cuenta"} canManage={canManage}
+      navigation={[{ title: "", entries: [{ section: "overview", href: "/", label: "Inicio", description: "Centro de operaciones." }] }]}>
+      <AdminHeader eyebrow="Vento Pulso" title="Centro de operaciones" description="Administra las operaciones de tu negocio." />
+      <div className="mt-6">
+        <DataState title="No hay módulos disponibles" description="Las secciones autorizadas aparecerán aquí cuando estén disponibles para tu cuenta." />
+      </div>
+    </AdminShell>
+  );
 }
