@@ -11,6 +11,9 @@ export function AccessState() {
         <p className="mt-3 text-sm leading-6 text-neutral-500">
           El acceso al panel permanece cerrado. Contacta con la administración de tu sede.
         </p>
+        <form action="/auth/signout" method="post" className="mt-7">
+          <button type="submit" className="vento-button vento-button--outline">Cerrar sesión</button>
+        </form>
       </section>
     </main>
   );
