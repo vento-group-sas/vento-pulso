@@ -1,0 +1,190 @@
+{
+  "source": "vento-group-sas/vento-shell",
+  "ref": "607cf7878989ed2961598fe7b5fc40d7440ae770",
+  "baseline_blob": "e276e57113e09c5e1d9ab03b473767b48d0d9987",
+  "method": "SELECT metadata and prosrc; compare selected names to baseline bodies after trim/CRLF. Lexical matching may miss definitions; not full DDL/security audit.",
+  "functions": [
+    {
+      "name": "public.archive_finished_order_conversations",
+      "args": "p_site_id uuid",
+      "ddl_md5": "f9ac3a78515f19dd77c7ca5f4c0474c4",
+      "definer": true,
+      "anon_exec": true,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "public.can_access_site",
+        "public.is_employee",
+        "public.order_conversations",
+        "public.order_messages",
+        "public.orders"
+      ]
+    },
+    {
+      "name": "public.create_order_delivery_courier_link",
+      "args": "p_order_id uuid, p_site_id uuid",
+      "ddl_md5": "b3a1c5b5440bfb756a6ee387f1c10d5d",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "pos.main",
+        "public.has_permission",
+        "public.order_delivery_sessions",
+        "public.orders"
+      ]
+    },
+    {
+      "name": "public.get_internal_invoice_cutoff_warnings",
+      "args": "p_cutoff_at timestamp with time zone",
+      "ddl_md5": "cd84e973cdef051d64f36b3214bed761",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "public.restock_requests"
+      ]
+    },
+    {
+      "name": "public.get_staff_order_chat_unread_counts",
+      "args": "p_site_id uuid",
+      "ddl_md5": "f21f763c99f42a5783b34957db9c707f",
+      "definer": true,
+      "anon_exec": true,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "public.can_access_site",
+        "public.is_employee",
+        "public.order_conversations",
+        "public.order_messages"
+      ]
+    },
+    {
+      "name": "public.mark_order_conversation_read",
+      "args": "p_conversation_id uuid",
+      "ddl_md5": "9a4c5a05a002827e7171bf5a22376f42",
+      "definer": true,
+      "anon_exec": true,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "public.can_access_site",
+        "public.is_employee",
+        "public.order_conversations"
+      ]
+    },
+    {
+      "name": "public.override_order_delivery_confirmation",
+      "args": "p_order_id uuid, p_site_id uuid, p_reason text, p_comment text, p_metadata jsonb",
+      "ddl_md5": "f72b12b6ea0e40c835bb3649fba643e3",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "public.has_permission",
+        "public.order_delivery_sessions",
+        "public.order_status_events",
+        "public.orders"
+      ]
+    },
+    {
+      "name": "public.process_order_payment",
+      "args": "p_order_id uuid, p_site_id uuid, p_payment_method text, p_payment_reference text",
+      "ddl_md5": "60de1ffc184e422eda0e916eb0175032",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "pos.pos_payments",
+        "public.loyalty_transactions",
+        "public.orders",
+        "public.users"
+      ]
+    },
+    {
+      "name": "public.set_order_conversation_archived",
+      "args": "p_conversation_id uuid, p_archived boolean",
+      "ddl_md5": "79b16d1e051ef6c606ce28e6f5da3e95",
+      "definer": true,
+      "anon_exec": true,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "public.can_access_site",
+        "public.is_employee",
+        "public.order_conversations",
+        "public.order_messages",
+        "public.orders"
+      ]
+    },
+    {
+      "name": "public.sync_order_billing_request_status",
+      "args": "",
+      "ddl_md5": "717222f8b0d22f5c4605ead36c98e33d",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": false,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "public.order_billing_requests"
+      ]
+    },
+    {
+      "name": "public.update_order_gift_operational_state",
+      "args": "p_order_id uuid, p_site_id uuid, p_operation text, p_metadata jsonb",
+      "ddl_md5": "13a97ee52b76f67f191860ca402a0b4a",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "pos.main",
+        "public.has_permission",
+        "public.order_gift_details",
+        "public.order_status_events",
+        "public.orders"
+      ]
+    },
+    {
+      "name": "public.update_order_operational_state",
+      "args": "p_order_id uuid, p_site_id uuid, p_operation text, p_dispatch_partner text, p_dispatch_reference text, p_metadata jsonb",
+      "ddl_md5": "bbd7b6291bff6e9650822ff7b27d87b7",
+      "definer": true,
+      "anon_exec": true,
+      "auth_exec": true,
+      "baseline_body_match": true,
+      "baseline_candidates": 1,
+      "refs": [
+        "auth.uid",
+        "pos.main",
+        "public.has_permission",
+        "public.order_delivery_sessions",
+        "public.order_gift_details",
+        "public.order_status_events",
+        "public.orders"
+      ]
+    }
+  ]
+}
