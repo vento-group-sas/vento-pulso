@@ -1,0 +1,491 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Read-only pg_proc vs source bodies. No execution, no full DDL equivalence claim.",
+  "files": [
+    {
+      "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+      "blob": "c1658a8f8a035adb2358c984513b436622bac6d1",
+      "functions": [
+        "pass_private.cart_effective_groups",
+        "pass_private.price_cart_unit",
+        "pass_private.price_cart",
+        "pass_private.preview_cart_price",
+        "public.pass_preview_cart_price",
+        "pass_private.preview_cart_product",
+        "public.pass_preview_cart_product"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261119150037_pass_commercial_promotions.sql",
+      "blob": "d6ea5df57d9b1f26bb1d4c1ccaff057192fa00d3",
+      "functions": [
+        "pass_private.promotion_manager",
+        "pass_private.list_promotions",
+        "public.pass_list_promotions",
+        "pass_private.save_promotion",
+        "public.pass_save_promotion",
+        "pass_private.calculate_promotion_discount",
+        "pass_private.evaluate_promotion",
+        "pass_private.clear_empty_cart_promotion",
+        "pass_private.customer_cart_snapshot",
+        "pass_private.set_my_cart_promotion",
+        "public.pass_set_my_cart_promotion",
+        "pass_private.checkout_quote",
+        "pass_private.place_my_order",
+        "pass_private.reprice_order_revision",
+        "pass_private.submit_my_order_revision"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261119221419_pass_mobile_product_quote.sql",
+      "blob": "ffec0cd0619ad02413bc4398ff8773cfa28fc339",
+      "functions": [
+        "pass_private.mobile_product_quote",
+        "public.pass_mobile_product_quote"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261119144746_pass_delivery_checkout.sql",
+      "blob": "4739d9f1c4c248305789fb368a1af9c93b131da5",
+      "functions": [
+        "pass_private.delivery_area_covers",
+        "pass_private.save_delivery_service_area",
+        "public.pass_save_delivery_service_area",
+        "pass_private.get_delivery_service_area",
+        "public.pass_get_delivery_service_area",
+        "pass_private.order_holds_capacity",
+        "pass_private.delivery_quote_view",
+        "pass_private.checkout_delivery_snapshot",
+        "pass_private.checkout_quote",
+        "pass_private.place_my_order",
+        "pass_private.reprice_order_revision",
+        "pass_private.customer_cart_snapshot"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261118183314_pass_customer_orders.sql",
+      "blob": "8ee9b259a0151742729f3e4c6bfb993d7f4d92f4",
+      "functions": [
+        "public.pass_get_my_order",
+        "public.pass_list_my_orders",
+        "pass_private.checkout_quote",
+        "pass_private.prepare_my_checkout",
+        "public.pass_prepare_my_checkout",
+        "pass_private.place_my_order",
+        "public.pass_place_my_order"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261118170616_pass_customer_carts.sql",
+      "blob": "013a04a5771fbafc31f29dbabc272e98cc1e654e",
+      "functions": [
+        "pass_private.customer_cart_site_visible",
+        "pass_private.customer_cart_snapshot",
+        "public.pass_get_my_cart",
+        "pass_private.save_customer_cart",
+        "public.pass_save_my_cart",
+        "public.pass_list_my_carts"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_commercial_input_validation_v1.sql",
+      "blob": "26606164569cad2d77f6f3a8cb6059d8ea09ecaa",
+      "functions": [
+        "pass_private.guard_commercial_input_v1"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_checkout_input_validation_v1.sql",
+      "blob": "7a86f5e61cf3e2a99a6240d80c0eb7a31a3cc28c",
+      "functions": [
+        "pass_private.valid_checkout_contact_phone",
+        "pass_private.valid_checkout_billing_document",
+        "pass_private.valid_checkout_contact_name",
+        "pass_private.submit_order_with_extras"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_destination_checkout_cart_v1.sql",
+      "blob": "3c61afe3b7137f84a9783ce96b4a14fb259745f3",
+      "functions": [
+        "pass_private.customer_cart_snapshot",
+        "pass_private.checkout_geo_snapshot"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_destination_checkout_adapter_v1.sql",
+      "blob": "492db23842be00c570f0daa9b960db6073619a52",
+      "functions": [
+        "pass_private.geo_quote_view",
+        "pass_private.get_my_geo_quote",
+        "pass_private.quote_my_delivery_geo",
+        "public.pass_quote_my_delivery_geo",
+        "pass_private.checkout_geo_snapshot",
+        "pass_private.record_geo_order_financials",
+        "pass_private.geo_order_covered",
+        "pass_private.evaluate_order_configuration_geo",
+        "pass_private.price_cart_geo",
+        "pass_private.get_my_delivery_quote",
+        "pass_private.checkout_delivery_snapshot",
+        "pass_private.checkout_quote",
+        "pass_private.place_my_order",
+        "pass_private.reprice_order_revision",
+        "pass_private.get_order_delivery_financials",
+        "pass_private.begin_my_delivery_quote",
+        "pass_private.complete_delivery_quote",
+        "pass_private.get_geo_publication",
+        "public.pass_get_geo_publication",
+        "pass_private.publish_geo_tariff",
+        "public.pass_publish_geo_tariff"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_destination_checkout_release_v1.sql",
+      "blob": "189ecdf4fd275280b2b05a6a29f5fa3482ad27ab",
+      "functions": [
+        "pass_private.delivery_geo_manifest",
+        "pass_private.capture_delivery_geo_release",
+        "pass_private.resolve_delivery_geo_point",
+        "pass_private.preview_destination_map_point"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_admin_read_media_guards_v1.sql",
+      "blob": "0c4136a09e9030bd99a28d1c0f9785e343f4e8ba",
+      "functions": [
+        "pass_private.catalog_manager_read_scope",
+        "pass_private.commercial_upload_allowed",
+        "pass_private.admin_list_customers",
+        "pass_private.get_collection_layout",
+        "pass_private.list_catalog_readiness",
+        "pass_private.list_template_compatibility",
+        "pass_private.preview_cart_price",
+        "pass_private.preview_cart_product"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_category_hierarchy_payload_v1.sql",
+      "blob": "10fa48af54aae2e69fe72393cb3750de976593ef",
+      "functions": [
+        "pass_private.collection_layout_snapshot",
+        "pass_private.mobile_catalog"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_input_validation_v1.sql",
+      "blob": "ef32320e4b22d9ba32a22ac7629009315e8aaa62",
+      "functions": [
+        "pass_private.guard_customer_input_v1",
+        "public.pass_validate_signup_email_v1"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "pass_private.calculate_promotion_discount",
+      "args": "p_terms jsonb, p_subtotal numeric",
+      "ddl_md5": "3f57c64ae3078f736a0acd2bd95596ac",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/migrations/20261119150037_pass_commercial_promotions.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261119150037_pass_commercial_promotions.sql",
+          "length": 377
+        }
+      ],
+      "live_length": 377,
+      "lexical_refs": [],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.cart_effective_groups",
+      "args": "p_item uuid",
+      "ddl_md5": "f83ad6c7bee0cb1ce13f1d19e0bf8046",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 531
+        }
+      ],
+      "live_length": 531,
+      "lexical_refs": [
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_item_option_groups",
+        "pass_private.template_assignment_allowed"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.evaluate_promotion",
+      "args": "p_site uuid, p_user uuid, p_code text, p_subtotal numeric",
+      "ddl_md5": "914378a92ed11f202c495078aecb40bf",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/migrations/20261119150037_pass_commercial_promotions.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261119150037_pass_commercial_promotions.sql",
+          "length": 1445
+        }
+      ],
+      "live_length": 1445,
+      "lexical_refs": [
+        "auth.uid",
+        "pass.commercial_promotions",
+        "pass.customer_orders",
+        "pass_private.calculate_promotion_discount",
+        "pass_private.order_holds_capacity"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.mobile_product_quote",
+      "args": "p_site uuid, p_item uuid, p_mode text, p_selections jsonb, p_quantity integer",
+      "ddl_md5": "61c15d2aa15262763e387d0bf4e85b9e",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261119221419_pass_mobile_product_quote.sql",
+          "length": 1013
+        }
+      ],
+      "live_length": 1250,
+      "lexical_refs": [
+        "auth.uid",
+        "pass.pass_satellites",
+        "pass.sites",
+        "pass_private.price_cart_unit"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "pass_private.preview_cart_price",
+      "args": "p_site uuid, p_mode text, p_at timestamp with time zone, p_slot uuid, p_km numeric, p_lines jsonb",
+      "ddl_md5": "f39d92e1922b238caf7d0ea19b84b07a",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/sql/proposals/pass_admin_read_media_guards_v1.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 318
+        },
+        {
+          "path": "supabase/sql/proposals/pass_admin_read_media_guards_v1.sql",
+          "length": 468
+        }
+      ],
+      "live_length": 468,
+      "lexical_refs": [
+        "auth.uid",
+        "pass.catalog",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.price_cart"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.preview_cart_product",
+      "args": "p_site uuid, p_item uuid",
+      "ddl_md5": "12a3b436dc2089f87c67c19606953bd5",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/sql/proposals/pass_admin_read_media_guards_v1.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 1314
+        },
+        {
+          "path": "supabase/sql/proposals/pass_admin_read_media_guards_v1.sql",
+          "length": 1672
+        }
+      ],
+      "live_length": 1672,
+      "lexical_refs": [
+        "auth.uid",
+        "pass.catalog",
+        "pass.catalog_item_options",
+        "pass.catalog_items",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.cart_effective_groups",
+        "pass_private.commercial_option_allowed",
+        "pass_private.operational_blocked",
+        "pass_private.operational_missing_components",
+        "pass_private.operational_option_available"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.price_cart",
+      "args": "p_site uuid, p_mode text, p_at timestamp with time zone, p_slot uuid, p_km numeric, p_lines jsonb",
+      "ddl_md5": "cf5a266a48a60dc212ac3eaebe9f7692",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 2042
+        }
+      ],
+      "live_length": 2042,
+      "lexical_refs": [
+        "pass_private.evaluate_order_configuration",
+        "pass_private.price_cart_unit"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.price_cart_geo",
+      "args": "p_site uuid, p_mode text, p_at timestamp with time zone, p_slot uuid, p_km numeric, p_lines jsonb, p_geo_fee numeric",
+      "ddl_md5": "7e466d937f7bef43a47c4acd0e27b4df",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/sql/proposals/pass_destination_checkout_adapter_v1.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/sql/proposals/pass_destination_checkout_adapter_v1.sql",
+          "length": 2056
+        }
+      ],
+      "live_length": 2056,
+      "lexical_refs": [
+        "pass_private.evaluate_order_configuration_geo",
+        "pass_private.price_cart_unit"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.price_cart_unit",
+      "args": "p_site uuid, p_mode text, p_at timestamp with time zone, p_item uuid, p_selections jsonb, p_path uuid[]",
+      "ddl_md5": "e42bc630512f6c5b03d8d9faee90a533",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 5812
+        }
+      ],
+      "live_length": 6453,
+      "lexical_refs": [
+        "pass.catalog_item_collections",
+        "pass.catalog_item_components",
+        "pass.catalog_item_option_groups",
+        "pass.catalog_item_options",
+        "pass.catalog_items",
+        "pass.commercial_collections",
+        "pass.commercial_components",
+        "pass_private.cart_effective_groups",
+        "pass_private.catalog_readiness_issues",
+        "pass_private.commercial_option_allowed",
+        "pass_private.operational_blocked",
+        "pass_private.operational_option_available",
+        "pass_private.price_cart_unit"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "public.pass_mobile_product_quote",
+      "args": "p_site uuid, p_item uuid, p_mode text, p_selections jsonb, p_quantity integer",
+      "ddl_md5": "f871acaed581fcc860b1f012a5dcfd9f",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/migrations/20261119221419_pass_mobile_product_quote.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261119221419_pass_mobile_product_quote.sql",
+          "length": 90
+        }
+      ],
+      "live_length": 90,
+      "lexical_refs": [
+        "pass_private.mobile_product_quote"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "public.pass_preview_cart_price",
+      "args": "p_site uuid, p_mode text, p_at timestamp with time zone, p_slot uuid, p_km numeric, p_lines jsonb",
+      "ddl_md5": "2361c16d3f753bce6e4661be90e74c86",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 80
+        }
+      ],
+      "live_length": 80,
+      "lexical_refs": [
+        "pass_private.preview_cart_price"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "public.pass_preview_cart_product",
+      "args": "p_site uuid, p_item uuid",
+      "ddl_md5": "5352860ae8edefbd48740e3bfbc81d40",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql"
+      ],
+      "candidates": [
+        {
+          "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+          "length": 57
+        }
+      ],
+      "live_length": 57,
+      "lexical_refs": [
+        "pass_private.preview_cart_product"
+      ],
+      "state": "BODY_MATCH"
+    }
+  ]
+}
