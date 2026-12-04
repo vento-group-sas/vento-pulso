@@ -1,0 +1,209 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "files": [
+    {
+      "path": "pass-admin/src/app/auth/accept-invite/actions.ts",
+      "blob": "bf715eb42cf1c4fc21a23d20e8be4b83e212c3c7",
+      "imports": [
+        "next/navigation",
+        "@/lib/supabase/server"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.getUser",
+        ".auth.verifyOtp"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/accept-invite/page.tsx",
+      "blob": "1b3aff43b93cde93c1d46cad415dbbd7f7be1d4a",
+      "imports": [
+        "next/link",
+        "@/lib/supabase/server",
+        "./actions"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.getUser"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/callback/route.ts",
+      "blob": "0157c8d02962b1b4a0033dd8902efcfad2521768",
+      "imports": [
+        "next/server",
+        "@/lib/supabase/server"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.exchangeCodeForSession"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/forgot-password/page.tsx",
+      "blob": "8ee80fb899b63038168abd75b57411426b19c304",
+      "imports": [
+        "next/link",
+        "react",
+        "@/lib/supabase/client"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.resetPasswordForEmail"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/password/actions.ts",
+      "blob": "5b89ac46e1654cb52bf9cbf75121714262fe1c17",
+      "imports": [
+        "next/navigation",
+        "@/lib/supabase/server"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.getUser",
+        ".auth.updateUser",
+        ".auth.signOut"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/password/page.tsx",
+      "blob": "0e32354d3f664e26d1351159ada1ff1fe3b155c9",
+      "imports": [
+        "next/link",
+        "@/lib/supabase/server",
+        "./actions"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.getUser"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/recovery/route.ts",
+      "blob": "dc8bfb9a0726e221d1489d0a672fa3f51f30e695",
+      "imports": [
+        "next/server",
+        "@/lib/supabase/server"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.exchangeCodeForSession"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/auth/signout/route.ts",
+      "blob": "7384acd2213929d58dd7ba5f4029e69a780ea710",
+      "imports": [
+        "next/server",
+        "@/lib/supabase/server"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.signOut"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/app/login/page.tsx",
+      "blob": "3ff59afe2f3dc0a32f337b439ea6585797a3a9ee",
+      "imports": [
+        "next/image",
+        "next/link",
+        "react",
+        "@/lib/supabase/client",
+        "@/lib/admin/operational-site"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.signInWithPassword"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/client.ts",
+      "blob": "c2dd798b66d6fefa9cf7718174585f2b574b950a",
+      "imports": [
+        "@/lib/supabase/config",
+        "@supabase/ssr"
+      ],
+      "calls": [],
+      "auth": [],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/config.ts",
+      "blob": "20e10b311d2a3f130d65ca0df002a87251536233",
+      "imports": [],
+      "calls": [],
+      "auth": [],
+      "env": [
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/invitations.ts",
+      "blob": "c538d2acfba9c16e87546e83ecf435eac6368233",
+      "imports": [
+        "server-only",
+        "@supabase/supabase-js",
+        "@/lib/supabase/config"
+      ],
+      "calls": [],
+      "auth": [],
+      "env": [
+        "PASS_AUTH_ADMIN_SECRET_KEY",
+        "PASS_ADMIN_PUBLIC_ORIGIN"
+      ],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/lib/supabase/server.ts",
+      "blob": "1d0edd125d6af9c399ddd49f0ae158f834d233cb",
+      "imports": [
+        "@/lib/supabase/config",
+        "@supabase/ssr",
+        "next/headers"
+      ],
+      "calls": [],
+      "auth": [],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    },
+    {
+      "path": "pass-admin/src/proxy.ts",
+      "blob": "e0a11981c8e8133d59e91d682a18db6a8fff7af3",
+      "imports": [
+        "@/lib/supabase/config",
+        "@supabase/ssr",
+        "next/server"
+      ],
+      "calls": [],
+      "auth": [
+        ".auth.getClaims"
+      ],
+      "env": [],
+      "status": "LECTURA_LEXICA_NO_VALIDADA_RUNTIME"
+    }
+  ]
+}
