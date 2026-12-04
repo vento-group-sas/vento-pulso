@@ -29,6 +29,23 @@ Pass Admin será la referencia visual, funcional y arquitectónica de Pulso Admi
 
 Pass Admin es referencia para la interfaz administrativa; la interfaz operativa del POS debe responder a sus necesidades particulares y aprovechar el trabajo existente.
 
+## 2.1. Identidad visual de Pulso Admin (decisión aprobada 2026-12-04)
+
+- Copiar la base visual y componentes reales de Vento Pass Admin: layout, sidebar, header, tipografía, geometría, espaciados, tablas, formularios, modales, navegación, estados y responsive. No rediseñar por preferencia estética.
+- Conservar la base neutra y los botones principales negros de Pass Admin; sustituir los acentos espresso/marrones (bordes, selección, iconos, indicadores, focus, degradados y fondos de acento) por una familia azul pastel derivada del azul de Pulso. No convertir toda la interfaz en azul ni recolorear estados semánticos de error/éxito/advertencia.
+- Usar el logo oficial ya existente en Pulso (public/logos/pulso.svg; comparar con public/apps/pulso.svg según contexto), en login, sidebar, header donde corresponda y metadata/favicon adaptado. No dibujar un logo nuevo ni alterar el original.
+- Centralizar tokens de acento y localizar también colores marrones hardcodeados en CSS/TSX/SVG de interfaz. Mantener contraste legible y focus visible. Validar con comparación visual de Pass Admin y pruebas responsive. La paleta HEX definitiva se decide en la implementación visual; no se ha aprobado un HEX exacto.
+- La experiencia táctil de caja puede tener composición propia según la operación, reutilizando lo disponible.
+
+## 2.2. Catálogo comercial y personalizaciones (decisión aprobada 2026-12-04)
+
+- Un catálogo local de productos vendibles, reutilizando el modelo de Pass: categorías/subcategorías, colecciones opcionales para menús/campañas, productos, códigos, imágenes, descripción, precios, estado, orden y disponibilidad por sede, canal y modalidad. Evaluar variantes según implementación existente, sin confundirlas con opciones de personalización.
+- Reutilizar la composición comercial de Pass, grupos, opciones, plantillas y reglas de selección: adición, remoción, sustitución, preferencia y producto vinculado; mínimos/máximos, obligatorio/opcional, única/múltiple, precio adicional y elegibilidad. Conservar validación en servidor, no solo UI. Observaciones libres de pedido son secundarias, no sustituyen elecciones estructuradas; no prometer ausencia de alérgenos.
+- No exigir inventario, insumos, recetas, costeo de producción, compras, proveedores o kardex para vender. Los componentes comerciales representan opciones de venta y no existencias. Conservar posibilidad de integración opcional futura; no duplicar motores ni reactivar importación legacy.
+- Evaluar oferta/cotización y motor monetario de ramas Pulso V2 junto con pricing de Pass. Preservar nombres, cantidades, selecciones, descuentos, impuestos, cargos, propinas y totales históricos; no recalcular pedidos online aceptados ni cobrar dos veces. Separar canal de modalidad y pago de facturación.
+- Validar catálogo, selección y cotización en POS, mesa, recogida, domicilio y pedidos de Pass. Reutilizar pruebas existentes y documentar cualquier gap real antes de construirlo.
+- Aplicar matriz M05/M06/M07 y evidencias de extracción, sin asumir que toda capacidad objetivo ya existe.
+
 ## 3. Gestión de usuarios: misma funcionalidad que Pass Admin
 
 La gestión de usuarios de Pulso Admin debe ser **la misma que la de Vento Pass Admin**, reutilizando sus implementaciones y patrones tanto de frontend como de backend. No crear otro sistema de usuarios distinto.
