@@ -1,0 +1,350 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Lectura de fuentes de prueba y dependencias; no ejecución. Fragmentos de títulos y guardas, no certificación.",
+  "files": [
+    {
+      "path": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+      "blob": "dae5b7c751ece376f378d56fda7878af38060d18",
+      "functions": [
+        {
+          "name": "pass_private.save_custom_role_v1",
+          "length": 2423,
+          "refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_permissions",
+            "pass_private.custom_role_snapshot",
+            "pass_private.access_custom_role_permissions",
+            "pass.audit_events",
+            "auth.uid"
+          ]
+        },
+        {
+          "name": "pass_private.save_custom_assignment_v1",
+          "length": 2908,
+          "refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        },
+        {
+          "name": "pass_private.archive_custom_role_v1",
+          "length": 1172,
+          "refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.custom_role_snapshot",
+            "pass_private.access_custom_assignments",
+            "pass.audit_events",
+            "auth.uid"
+          ]
+        },
+        {
+          "name": "public.pass_save_custom_role_v1",
+          "length": 96,
+          "refs": [
+            "pass_private.save_custom_role_v1"
+          ]
+        },
+        {
+          "name": "public.pass_save_custom_assignment_v1",
+          "length": 109,
+          "refs": [
+            "pass_private.save_custom_assignment_v1"
+          ]
+        },
+        {
+          "name": "public.pass_archive_custom_role_v1",
+          "length": 64,
+          "refs": [
+            "pass_private.archive_custom_role_v1"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+      "blob": "a2410e92078405cda616dffb9c2051294af9ec46",
+      "functions": [
+        {
+          "name": "pass_private.approve_custom_assignment_v1",
+          "length": 3045,
+          "refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass_private.access_custom_role_permissions",
+            "pass_private.custom_operational_permissions_v1",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        },
+        {
+          "name": "public.pass_approve_custom_assignment_v1",
+          "length": 100,
+          "refs": [
+            "pass_private.approve_custom_assignment_v1"
+          ]
+        },
+        {
+          "name": "pass_private.save_custom_assignment_v1",
+          "length": 2936,
+          "refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql",
+      "blob": "0bf0c74e6a23972e26df1ceb7f62509850dfcab7",
+      "functions": [
+        {
+          "name": "pass_private.approve_custom_assignment_v1",
+          "length": 3043,
+          "refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass_private.access_custom_role_permissions",
+            "pass_private.custom_delegable_permissions_v1",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/e2e/access.spec.cjs",
+      "blob": "ee8dd981ef64fc00199f022c3fcd6749719d1a2d",
+      "lines": [
+        "test('admin: public entry links to login', async ({ page }) => {",
+        "test('admin: unauthenticated access is blocked at ' + path, async ({ page }) => {",
+        "test('admin: invalid credentials do not establish a session (mocked auth)', async ({ page, context }) => {",
+        "test('customer: OTP challenge and reload reset (mocked auth)', async ({ page, context }) => {"
+      ]
+    },
+    {
+      "path": "scripts/e2e/dev-access.test.cjs",
+      "blob": "319067b587c26961090eb8405a5f5e3844e429cf",
+      "lines": [
+        "assert.ok(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v), 'Invalid ' + name);",
+        "assert.ok(/^sb_publishable_[A-Za-z0-9_-]+$/.test(key), 'Public key only');",
+        "assert.ok(/^pass-e2e-(customer|operator)@example\\.com$/.test(email), 'Synthetic account required');",
+        "test('DEV: customer and scoped operator use distinct real sessions', { timeout: 90000 }, async t => {",
+        "await t.test('customer has its own complete profile and no operational permissions', async () => {",
+        "await t.test('hidden E2E laboratory cannot expose a mobile catalog or checkout', async () => {",
+        "await t.test('operator can read only the designated E2E site', async () => {",
+        "assert.ok(site.id === allowed && /^E2E\\b/i.test(site.name) && site.is_active && site.permissions.includes('pass.orders.read'), 'Missing dedicated E2E site acces",
+        "await t.test('operator cannot use customer checkout in isolated laboratory', async () => {",
+        "await t.test('concurrent independent sessions preserve site access boundaries', async () => {",
+        "await t.test('operator connects to the actual order signal channel and subscribes again', async () => {"
+      ]
+    },
+    {
+      "path": "scripts/pass-security/pass-staff-access-smoke.sql",
+      "blob": "c202c62f759ae683b0eaa9ac7194bd5730d33cba",
+      "lines": [
+        "if public.pass_list_staff_access()->>'actor_role'<>'owner' then raise exception 'owner list failed';end if;",
+        "begin perform public.pass_save_staff_access(auth.uid(),null,null,'owner',false);raise exception 'self change allowed'; exception when insufficient_privilege the",
+        "if public.pass_list_staff_access()->>'actor_role'<>'admin' then raise exception 'admin list failed';end if;",
+        "begin perform public.pass_save_staff_access(null,'synthetic-customer-9904@example.invalid',null,'owner',true);raise exception 'admin escalation allowed'; except",
+        "if jsonb_array_length(public.pass_order_admin_sites())<>1 or jsonb_array_length(public.pass_loyalty_sites())<>1 then raise exception 'assignment not effective';",
+        "begin perform public.pass_list_staff_access();raise exception 'operator directory leak';exception when insufficient_privilege then null;end;",
+        "begin perform public.pass_save_staff_access(null,'synthetic-customer-9904@example.invalid',s,'orders',true);raise exception 'operator escalation';exception when",
+        "if jsonb_array_length(public.pass_order_admin_sites())<>0 then raise exception 'revoked role still active';end if;",
+        "if jsonb_array_length(public.pass_loyalty_sites())<>1 then raise exception 'unrelated role removed';end if;",
+        "begin perform public.pass_list_staff_access();raise exception 'customer directory leak';exception when insufficient_privilege then null;end;",
+        "if has_function_privilege('anon','public.pass_list_staff_access()','execute') or has_function_privilege('anon','public.pass_save_staff_access(uuid,text,uuid,tex",
+        "if has_table_privilege('authenticated','pass.staff_global_roles','insert,update,delete') or has_table_privilege('authenticated','pass.staff_site_roles','insert,",
+        "if (select count(*) from pass.audit_events where action='staff.access.changed' and actor_user_id in ('00000000-0000-4000-8000-000000009901','00000000-0000-4000-"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_roles_foundation_v1_smoke.sql",
+      "blob": "5030a69142949d7c49915fff1eefa8d48245e9b6",
+      "lines": [
+        "-- DEV only: synthetic users, sites, roles and assignments, rollback.",
+        "(select count(*) from pass_private.access_shadow_role_permissions)<>179 then raise exception 'custom_role_seed_mismatch';end if;",
+        "or exists(select 1 from pg_policies where schemaname='pass_private' and tablename=rel) then raise exception 'custom_role_rls_failed: %',rel;end if;",
+        "or has_any_column_privilege(dbrole,'pass_private.'||rel,'SELECT,INSERT,UPDATE') then raise exception 'custom_role_acl_failed: % %',dbrole,rel;end if;",
+        "if has_function_privilege(dbrole,'pass_private.custom_role_candidate_can(text,uuid)','EXECUTE') then raise exception 'custom_role_candidate_exposed';end if;",
+        "or has_function_privilege('service_role','public.pass_save_custom_role_v1(uuid,uuid,text,text,text[])','EXECUTE') then raise exception 'custom_role_rpc_acl_fail",
+        "if r->'effective' is distinct from 'false'::jsonb then raise exception 'custom_role_effective_flag_failed';end if;",
+        "raise exception 'custom_global_permission_allowed';",
+        "raise exception 'custom_duplicate_permission_allowed';",
+        "if r->'permissions' is distinct from '[\"pass.orders.prepare\",\"pass.orders.read\"]'::jsonb then raise exception 'custom_role_snapshot_failed';end if;",
+        "raise exception 'custom_stale_role_allowed';",
+        "if (r->>'id')::uuid is distinct from id1 or (r->>'revision')::uuid=rev1 then raise exception 'custom_role_revision_failed';end if;",
+        "raise exception 'custom_self_assignment_allowed';",
+        "raise exception 'custom_admin_assignment_allowed';",
+        "raise exception 'custom_unconfirmed_allowed';",
+        "raise exception 'custom_archive_assigned_allowed';",
+        "raise exception 'custom_stale_assignment_allowed';",
+        "or pass_private.access_shadow_can('pass.loyalty.customer.identify',a) then raise exception 'custom_role_candidate_isolation_failed';end if;",
+        "raise exception 'custom_staged_runtime_allowed';",
+        "raise exception 'custom_target_list_allowed';",
+        "raise exception 'custom_admin_create_allowed';",
+        "or not exists(select 1 from auth.users where id=t) then raise exception 'custom_role_revocation_failed';end if;",
+        "if (select count(*) from pass.audit_events where resource_type='custom_assignment' and resource_id=t and action='staff.custom_assignment.saved')<>4 then raise e",
+        "if (select count(*) from pass.audit_events where resource_type='custom_role' and resource_id=id1 and action='staff.custom_role.saved')<>2 then raise exception '",
+        "-- Explicitly remove the final requested assignment before archival."
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_role_console_v1_smoke.sql",
+      "blob": "ef577a232dc5e974f4611579608f8d4cfb0c09e4",
+      "lines": [
+        "-- DEV smoke: owner-only console metadata and exact-email account lookup.",
+        "if has_function_privilege(r,sig,'EXECUTE') then raise exception 'role_console_acl_failed: % %',r,sig;end if;",
+        "if not has_function_privilege('authenticated',sig,'EXECUTE') then raise exception 'role_console_acl_missing: %',sig;end if;",
+        "if v->>'activation_mode'<>'explicit_revision_approval' or v->'can_assign' is distinct from 'true'::jsonb or v->'can_revoke' is distinct from 'true'::jsonb or no",
+        "if exists(select 1 from jsonb_array_elements(v->'accounts') x where x->>'id' in (w::text,u::text)) then raise exception 'role_console_unassigned_account_leak';e",
+        "if id is distinct from w then raise exception 'role_console_exact_lookup_failed';end if;",
+        "raise exception 'role_console_ineligible_lookup_allowed';",
+        "if not exists(select 1 from jsonb_array_elements(v->'accounts') x where x->>'id'=w::text and x->>'email'='shadow-'||w||'@example.invalid' and x->'eligible'='tru",
+        "perform public.pass_custom_role_console_v1();raise exception 'role_console_admin_read_allowed';",
+        "perform public.pass_custom_role_account_lookup_v1('shadow-'||w||'@example.invalid');raise exception 'role_console_admin_lookup_allowed';",
+        "perform public.pass_custom_role_console_v1();raise exception 'role_console_worker_allowed';",
+        "if public.pass_custom_role_console_v1()->'can_assign' is distinct from 'false'::jsonb then raise exception 'role_console_revoked_flag_failed';end if;",
+        "perform public.pass_custom_role_account_lookup_v1('shadow-'||current_setting('pass.smoke.worker')||'@example.invalid');raise exception 'role_console_revoked_loo",
+        "select 'PASS custom role console: owner isolation, exact account lookup, staged metadata and revocation OK; rollback complete' as result;"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_operational_authorization_v1_smoke.sql",
+      "blob": "eef60fb10167a88341e2e4df6fd1239a3f6d1d0d",
+      "lines": [
+        "raise exception 'custom_unsupported_approval_allowed';",
+        "raise exception 'custom_unapproved_orders_allowed';",
+        "or public.pass_operational_access_context_v1()->'loyalty_sites' is distinct from '[]'::jsonb then raise exception 'custom_unapproved_context_allowed';end if;",
+        "raise exception 'custom_self_approval_allowed';",
+        "or pass_private.operational_permission_can('pass.access.assign',null) then raise exception 'custom_effective_boundary_failed';end if;",
+        "or jsonb_array_length(c->'loyalty_sites')<>1 or c->'loyalty_sites'->0->>'id'<>b::text then raise exception 'custom_effective_context_failed';end if;",
+        "if not exists(select 1 from jsonb_array_elements(d->'orders') x where x->>'id'=o::text) then raise exception 'custom_order_read_failed';end if;",
+        "if d->'order'->>'id' is distinct from o::text or d->'refund_targets' is distinct from '[]'::jsonb then raise exception 'custom_order_detail_failed';end if;",
+        "if not pass_private.can_read_order_site_signal(a) or pass_private.can_read_order_site_signal(b) then raise exception 'custom_signal_scope_failed';end if;",
+        "if not exists(select 1 from pass.order_site_signals where site_id=a) then raise exception 'custom_signal_rls_failed';end if;",
+        "if d->'blocked' is distinct from 'true'::jsonb then raise exception 'custom_availability_write_failed';end if;",
+        "raise exception 'custom_cancel_allowed';",
+        "if d->>'status' is distinct from 'preparing' then raise exception 'custom_prepare_failed';end if;",
+        "raise exception 'custom_cross_site_order_allowed';",
+        "raise exception 'custom_invalid_qr_accepted';",
+        "raise exception 'custom_invalid_invoice_accepted';",
+        "raise exception 'custom_cross_site_award_allowed';",
+        "raise exception 'custom_ungranted_redemption_allowed';",
+        "raise exception 'custom_chat_allowed';",
+        "raise exception 'custom_dispatch_allowed';",
+        "raise exception 'custom_refund_allowed';",
+        "or not pass_private.operational_permission_can('pass.loyalty.points.award',b) then raise exception 'custom_revision_invalidation_failed';end if;",
+        "if exists(select 1 from pass_private.access_custom_assignments where user_id=actor and site_id=b and approved_role_revision is not null) then raise exception 'c",
+        "if (select count(*) from pass.audit_events where resource_id=actor and action='staff.custom_assignment.approved')<>2 then raise exception 'custom_approval_audit",
+        "or public.pass_operational_access_context_v1()->'loyalty_sites' is distinct from '[]'::jsonb then raise exception 'custom_revoked_context_failed';end if;"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_access_administration_guards_v1_smoke.sql",
+      "blob": "f14f93ebc49ecb2b6bd25c056003b7aa65081359",
+      "lines": [
+        "-- DEV only. Synthetic accounts and assignments. No Auth invitation calls.",
+        "or r->'can_manage_global' is distinct from 'false'::jsonb then raise exception 'access_baseline_flags_failed';end if;",
+        "raise exception 'access_self_change_allowed';",
+        "raise exception 'access_protected_admin_change_allowed';",
+        "raise exception 'access_protected_owner_change_allowed';",
+        "raise exception 'access_global_escalation_allowed';",
+        "(select count(*) from pass_private.access_shadow_role_permissions)<>178 then raise exception 'access_seed_mismatch';end if;",
+        "if affected<>1 or not public.pass_can_manage_sites() then raise exception 'access_revoke_precondition';end if;",
+        "raise exception 'access_missing_grant_allowed: %',r.permission_code;",
+        "if n<>3 then raise exception 'access_matrix_incomplete';end if;",
+        "if payload->'can_invite' is distinct from 'false'::jsonb or payload->'can_assign' is distinct from 'true'::jsonb then raise exception 'access_invite_independenc",
+        "-- Owner-only privilege cannot be used if the named grant is absent.",
+        "raise exception 'access_owner_grant_missing_allowed';",
+        "if public.pass_list_staff_access()->'can_manage_global' is distinct from 'false'::jsonb then raise exception 'access_owner_flag_failed';end if;",
+        "if r->'can_invite' is distinct from 'false'::jsonb then raise exception 'access_authenticated_invite_flag_failed';end if;",
+        "if (select count(*) from pass.audit_events where resource_type='staff_access' and resource_id=t and action='staff.access.changed')<>4 then raise exception 'acce",
+        "if not exists(select 1 from auth.users where id=t) then raise exception 'access_identity_lost';end if;",
+        "or not pass_private.access_shadow_can('pass.loyalty.points.award',a) then raise exception 'access_assignment_revocation_failed';end if;",
+        "raise exception 'access_operator_list_allowed';",
+        "select 'PASS access administration: assignment isolation, escalation denial, invitation capability and audit OK; rollback complete' as result;"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_operational_capability_context_v2_smoke.sql",
+      "blob": "462bb84f16ad9ccbc3450db8387eb271b8690500",
+      "lines": [
+        "-- DEV: self-only context, real authenticated role; all fixtures rolled back.",
+        "or not has_function_privilege('authenticated','public.pass_operational_access_context_v2()','EXECUTE') then raise exception 'context_v2_acl_failed';end if;",
+        "if v->>'version' is distinct from '2' or v->'member' is distinct from 'false'::jsonb or v->'can_manage' is distinct from 'false'::jsonb or jsonb_array_length(v-",
+        "if p is distinct from '[\"pass.orders.prepare\",\"pass.orders.read\"]'::jsonb then raise exception 'context_v2_orders_failed';end if;",
+        "if p is distinct from '[\"pass.availability.read\"]'::jsonb then raise exception 'context_v2_availability_failed';end if;",
+        "if p is distinct from '[\"pass.benefits.receipt.read\"]'::jsonb then raise exception 'context_v2_benefits_failed';end if;",
+        "raise exception 'context_v2_cross_capability_allowed';",
+        "if jsonb_array_length(v->'sites')<>2 then raise exception 'context_v2_legacy_scope_failed';end if;",
+        "if not (p ?& array['pass.orders.read','pass.availability.read','pass.orders.chat.read','pass.orders.chat.send','pass.orders.chat.archive','pass.delivery.read','",
+        "if not (p ?& array['pass.loyalty.customer.identify','pass.loyalty.points.award','pass.benefits.receipt.read']) or p ? 'pass.orders.read' then raise exception 'c",
+        "if public.pass_operational_access_context_v2()->'sites' is distinct from '[]'::jsonb then raise exception 'context_v2_customer_leak';end if;",
+        "if jsonb_array_length(v->'sites')<>2 or exists(select 1 from jsonb_array_elements(v->'sites') x where x->>'id'=b::text) then raise exception 'context_v2_revocat",
+        "select 'PASS operational capability context V2: independent sites, legacy compatibility, customer isolation and revocation OK; rollback complete' as result;"
+      ]
+    },
+    {
+      "path": "src/utils/passInputValidation.ts",
+      "blob": "1d55bb854ff87a9cc5568b49d9b4f06d85a944ad",
+      "exports": [
+        "emailDomainCorrections",
+        "emailInputError",
+        "validColombianMobile",
+        "validDeclaredDocument",
+        "validPersonalName",
+        "validContactPhone",
+        "validBillingDocument"
+      ],
+      "imports": []
+    },
+    {
+      "path": "pass-admin/src/lib/admin/catalog-consult.ts",
+      "blob": "76c77a32b19ac627a3a15ed197eea591f1d1b15b",
+      "exports": [
+        "CatalogConsultSite",
+        "catalogEntities",
+        "CatalogEntity",
+        "ConsultProduct",
+        "ConsultCategory",
+        "ConsultCollection",
+        "ConsultPage",
+        "decodeCatalogConsultSites",
+        "catalogConsultPageSize",
+        "decodeCatalogConsultPage"
+      ],
+      "imports": []
+    }
+  ]
+}
