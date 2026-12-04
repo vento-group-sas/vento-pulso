@@ -1,0 +1,153 @@
+{
+  "method": "Selected source bodies, paths, blob hashes and lexical observations; no execution or live DB audit.",
+  "files": [
+    {
+      "repo": "vento-group-sas/vento-pulso",
+      "ref": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "path": "src/modules/pos/components/qr-scanner.tsx",
+      "blob": "345b624ed26ccd7257f700c2faaa430223b5ff55",
+      "calls": [],
+      "highlights": [
+        "onScan: (result: QRScanResult) => void;",
+        "export function QRScanner({ onScan, selectedClient, onClear, siteId, requiresSharedDeviceActorSignature = false }: QRScannerProps) {",
+        "onScan(identified.client);",
+        "onScan({",
+        ": \"VENTO-...\""
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "vento-group-sas/vento-pulso",
+      "ref": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "path": "src/modules/pos/components/camera-qr-scanner.tsx",
+      "blob": "4c8384ee4e07bc05e19d290574ac752859642c6b",
+      "calls": [],
+      "highlights": [
+        "type BarcodeDetectorCtor = new (options?: { formats?: string[] }) => DetectorLike;",
+        "BarcodeDetector?: BarcodeDetectorCtor;",
+        "if (!navigator.mediaDevices?.getUserMedia) {",
+        "stream = await navigator.mediaDevices.getUserMedia(preferredConstraints);",
+        "stream = await navigator.mediaDevices.getUserMedia({",
+        "const Detector = window.BarcodeDetector;"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "vento-group-sas/vento-pulso",
+      "ref": "handoff/pc-20261106",
+      "path": "src/modules/pos/api/qr-scanner.api.ts",
+      "blob": "724057c4bce608374f39ccf7d38e88c9196bf360",
+      "calls": [],
+      "highlights": [
+        "export async function decodeQRCode(qrData: string, siteId?: string | null): Promise<QRDecodeResult> {",
+        "if (clean.startsWith(\"VENTO-\")) {"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "pass-admin/src/app/loyalty/desk.tsx",
+      "blob": "d44d440a2442dce9e6271ed1ebaba943b2834390",
+      "calls": [
+        "rpc:pass_preview_redemption",
+        "rpc:pass_fulfill_redemption",
+        "rpc:pass_identify_loyalty_customer",
+        "rpc:pass_record_loyalty_invoice"
+      ],
+      "highlights": [
+        "const [mode,setMode]=useState<\"home\"|\"purchase\"|\"redemption\">(\"home\");const [redeemQr,setRedeemQr]=useState(\"\");const [preview,setPreview]=useState<Redemption|null>(null);const [fulfilled,setFulfilled]=useState<Redemption|null>(nu",
+        "async function checkRedemption(e:FormEvent){e.preventDefault();if(!canPreviewRedemption||busy||lock.current||!siteId||!/^VENTO-R-[0-9a-f]{64}$/.test(redeemQr.trim())){setRedeemError(\"Escanea el QR de una recompensa, no el QR perso",
+        "async function deliverRedemption(){if(!canDeliverRedemption||!canPreviewRedemption||busy||lock.current||!preview||!canConfirmRedemption(preview,siteId,redeemQr,previewQr,handover)){setRedeemError(\"Verifica nuevamente el QR y confi",
+        "const {data,error}=await createClient().rpc(\"pass_identify_loyalty_customer\",{p_site:siteId,p_qr:qr.trim()});if(error)throw error;const customer=data as {user_id:string;display_name:string};",
+        "const {data,error}=await client.rpc(\"pass_record_loyalty_invoice\",{p_site:draft.siteId,p_invoice:draft.invoice,p_total:draft.total,p_allocations:draft.allocations,p_request:draft.request,p_confirm_paid:true});",
+        "{mode!==\"home\"&&<button type=\"button\" className=\"vento-button vento-button--outline\" disabled={busy||uncertain} onClick={()=>{if(lock.current||uncertain)return;if((mode===\"purchase\"&&!receipt&&(payers.length||invoice||total)||mode",
+        "</div>:mode===\"redemption\"&&canPreviewRedemption?<section className=\"vento-card p-5 space-y-4\"><h2 className=\"font-semibold\">Redimir recompensa</h2><p className=\"text-sm text-neutral-500\">Escanea el QR único del canje, no el QR pe",
+        "{receipt?<section className=\"vento-card p-5 space-y-3\"><h2 className=\"font-semibold\">Factura registrada · {receipt.invoice_number}</h2>{receipt.idempotent&&<p role=\"status\">Registro recuperado. No se volvieron a acreditar puntos.<"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "scripts/e2e/order-print.spec.cjs",
+      "blob": "5cbb6347750a9e287612635f4dfd4821d6892d59",
+      "calls": [],
+      "highlights": [
+        "for(const width of [\"58\",\"80\"])test(\"thermal receipt DOM \"+width+\" mm: all formats, safe text and layout\",async({page,context})=>{",
+        "expect(Math.abs(dimensions.width-(width===\"58\"?48:72)*96/25.4)).toBeLessThan(1);"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "scripts/e2e/dev-order-print-rollback.sql",
+      "blob": "98d133ee19c134cbfc79e134892f349124eb5e4e",
+      "calls": [],
+      "highlights": [
+        "if not exists(select 1 from pass.sites where id=s and name='E2E Laboratorio' and archived_at is null) or to_regprocedure('public.pass_order_print_projection(uuid,uuid,uuid,text)') is null then raise exception 'DEV print prerequisi",
+        "begin perform public.pass_order_print_projection(current_setting('pass.print.site')::uuid,current_setting('pass.print.order')::uuid,current_setting('pass.print.rev')::uuid,'customer');raise exception 'Unpaid print accepted';except",
+        "begin perform public.pass_order_print_projection(s,o,v,'courier');raise exception 'Early courier print accepted';exception when sqlstate '22023' then if sqlerrm<>'pass_print_delivery_unavailable' then raise;end if;end;",
+        "begin perform public.pass_order_print_projection(s,o,gen_random_uuid(),'customer');raise exception 'Stale print accepted';exception when sqlstate '40001' then null;end;",
+        "if d->>'footer' is distinct from 'Documento no fiscal' or d->>'payment_label' is distinct from 'Pago aprobado' or not exists(select 1 from jsonb_array_elements(d->'rows') x where x->>'label'='TOTAL PAGADO' and (x->>'amount_cop')::",
+        "if not exists(select 1 from jsonb_array_elements(d->'rows') x where x->>'label'='Costo aliado a liquidar por Vento' and (x->>'amount_cop')::numeric=8500) or not exists(select 1 from jsonb_array_elements(d->'rows') x where x->>'lab",
+        "if not exists(select 1 from jsonb_array_elements(d->'rows') x where x->>'label'='Margen bruto pactado' and (x->>'amount_cop')::numeric=1000) or d::text not like '%987654321%' or not exists(select 1 from jsonb_array_elements(d->'ro",
+        "if public.pass_order_print_projection(s,o,v,'internal') is distinct from d then raise exception 'Print changed on repeat';end if;",
+        "if d->>'format' is distinct from 'courier' or not exists(select 1 from jsonb_array_elements(d->'rows') x where x->>'label'='Costo aliado a liquidar por Vento' and (x->>'amount_cop')::numeric=8500) or d::text like '%Margen bruto%' ",
+        "begin perform public.pass_order_print_projection(s,o,v,'internal');raise exception 'Dispatch operator fiscal access accepted';exception when sqlstate '42501' then null;end;",
+        "select set_config('request.jwt.claim.sub','9e4bc9a2-b927-468b-b2c7-d1802fe06ce5',true);",
+        "if public.pass_order_print_projection(s,o,v,'customer')->>'format' is distinct from 'customer' then raise exception 'Operator customer print unavailable';end if;",
+        "begin perform public.pass_order_print_projection(s,o,v,'internal');raise exception 'Operator fiscal access accepted';exception when sqlstate '42501' then null;end;",
+        "begin perform public.pass_order_print_projection(s,o,v,'courier');raise exception 'Operator dispatch access accepted';exception when sqlstate '42501' then null;end;",
+        "begin perform public.pass_order_print_projection(current_setting('pass.print.site')::uuid,current_setting('pass.print.order')::uuid,current_setting('pass.print.rev')::uuid,'customer');raise exception 'Customer admin print accepted",
+        "if d->>'title' is distinct from 'Resumen de entrega sin precios' or exists(select 1 from jsonb_array_elements(d->'rows') x where x ? 'amount_cop') or d::text like '%987654321%' then raise exception 'Gift prices leaked';end if;",
+        "if d::text like '%3000009892%' or d::text not like '%3000009891%' then raise exception 'Gift contact policy violated';end if;",
+        "if has_function_privilege('anon','public.pass_order_print_projection(uuid,uuid,uuid,text)','EXECUTE') or has_function_privilege('authenticated','pass_private.order_print_choices(jsonb,numeric,integer)','EXECUTE') then raise except"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "vento-group-sas/vento-shell",
+      "ref": "607cf7878989ed2961598fe7b5fc40d7440ae770",
+      "path": "docs/plan-canonico/modular/bloques/E2_PROCESOS_Y_EXPERIENCIA/07_01_DISPONIBILIDAD_ESCALA_RENDIMIENTO_Y_OFFLINE.md",
+      "blob": "4ab7358540e8a3033e8d1be7fc22a10567c28ad2",
+      "calls": [],
+      "highlights": [
+        "### MINI-BLOQUE — DISPONIBILIDAD ESCALA RENDIMIENTO Y OFFLINE",
+        "### ✅ NFR-REQ-001 — Definir criticidad y disponibilidad por proceso",
+        "Los principios UX ya fijaron qué debe entender, ver y poder hacer una persona en operación normal, degradada, excepcional, offline o reanudada. Antes de diseñar estaciones, pantallas definitivas, infraestructura o paquetes físicos",
+        "### ✅ NFR-REQ-002 — Definir volumen, concurrencia y crecimiento esperado",
+        "### ✅ NFR-REQ-003 — Definir tiempos máximos de respuesta",
+        "### ✅ NFR-REQ-004 — Definir comportamiento offline y sincronización"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    },
+    {
+      "repo": "vento-group-sas/vento-shell",
+      "ref": "607cf7878989ed2961598fe7b5fc40d7440ae770",
+      "path": "docs/plan-canonico/modular/bloques/X_INTEGRACIONES/07_VENTAS_INVENTARIO_FINANZAS_Y_FIDELIZACION.md",
+      "blob": "16bbaebc6d5d4f10efd3163acbb24bc035397dd3",
+      "calls": [],
+      "highlights": [
+        "### MINI-BLOQUE — VENTAS INVENTARIO FINANZAS Y FIDELIZACION",
+        "### ✅ INT-SALES-001 — Definir contrato para que PULSO registre la venta",
+        "5. sincronizar después de un periodo offline no crea otra venta;",
+        "25. impide que retry, replay u offline creen otra venta;",
+        "### ✅ INT-SALES-002 — Definir emisión en PULSO del mismo contrato canónico utilizado durante la transición",
+        "### ✅ INT-SALES-003 — Definir registro de salida de inventario en NEXO",
+        "### ✅ INT-SALES-004 — Definir recepción del evento de venta en NUMERA",
+        "### ✅ INT-SALES-005 — Definir acumulación de puntos en PASS",
+        "### ✅ INT-SALES-006 — Definir procesamiento de redención en PASS",
+        "### ✅ INT-SALES-007 — Definir control contra efectos duplicados por reintento",
+        "### ✅ INT-SALES-008 — Definir conciliación de convivencia entre POS externo y PULSO",
+        "### ✅ INT-SALES-009 — Definir corte por sede, terminal y fecha efectiva",
+        "Si una modalidad offline autorizada permite crear la venta después de `T`:",
+        "### ✅ INT-SALES-010 — Definir control que impida que ambas fuentes emitan la misma venta",
+        "Retry, sincronización offline, refresh, cambio de dispositivo, cambio de worker o reintento de publicación no crean otra venta.",
+        "### ✅ INT-SALES-011 — Definir retiro del adaptador externo sin modificar consumidores internos"
+      ],
+      "status": "SOURCE_READ_NOT_EXECUTED"
+    }
+  ]
+}
