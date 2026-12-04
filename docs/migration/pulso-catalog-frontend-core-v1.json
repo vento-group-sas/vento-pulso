@@ -1,0 +1,240 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "files": [
+    {
+      "path": "pass-admin/src/app/catalog/page.tsx",
+      "blob": "4d82be7de867ac8225573c1c1c8d310d5005399f",
+      "imports": [
+        "next/link",
+        "@/components/admin/access-state",
+        "@/components/admin/admin-header",
+        "@/components/admin/navigation-card",
+        "@/components/admin/admin-icon",
+        "@/lib/admin/category-hierarchy",
+        "@/lib/admin/catalog-setup",
+        "./site-filter",
+        "@/components/admin/admin-shell",
+        "@/components/admin/data-state",
+        "@/lib/admin/access",
+        "@/lib/admin/data-errors",
+        "./quick-actions",
+        "./product-publication",
+        "@/lib/admin/catalog-publication",
+        "./product-reward-settings",
+        "./catalog-editor"
+      ],
+      "calls": [
+        "schema:pass",
+        "from:sites",
+        "from:catalog_items",
+        "rpc:pass_list_catalog_readiness",
+        "from:commercial_categories",
+        "from:commercial_collections",
+        "from:catalog_item_collections",
+        "rpc:pass_list_loyalty_rewards"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/catalog-editor.tsx",
+      "blob": "841aa9ddbdd5e370d30f76f06604cffc893df477",
+      "imports": [
+        "@/lib/admin/commercial-input",
+        "react",
+        "@/lib/admin/catalog-setup",
+        "./create-classification",
+        "./[id]/customization/preview",
+        "@/components/admin/live-preview-layout",
+        "@/lib/admin/category-hierarchy",
+        "@/lib/admin/catalog-drafts",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "@/lib/admin/assets"
+      ],
+      "calls": [
+        "rpc:pass_save_catalog_record"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/create-classification.tsx",
+      "blob": "5e10e081d43f707198d4f8d5713b8fb4cf30406b",
+      "imports": [
+        "react",
+        "@/lib/supabase/client",
+        "@/lib/admin/catalog-setup",
+        "@/lib/admin/commercial-input",
+        "./catalog-editor"
+      ],
+      "calls": [
+        "rpc:pass_save_catalog_record"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/product-publication.tsx",
+      "blob": "f31b0c2d9731b39bf6fdf481f85e838130d777a3",
+      "imports": [
+        "react",
+        "next/link",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "@/lib/admin/catalog-drafts",
+        "@/lib/admin/catalog-publication"
+      ],
+      "calls": [
+        "rpc:pass_publish_catalog_product"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/quick-actions.tsx",
+      "blob": "dbe176fbe354152fdf6e6e7c40eaf4d09441e7f3",
+      "imports": [
+        "react",
+        "react-dom",
+        "next/link",
+        "next/navigation",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "rpc:pass_bulk_catalog_change"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/[id]/customization/page.tsx",
+      "blob": "ab1000a5bf8df4084258952b5ac16e7544148136",
+      "imports": [
+        "next/link",
+        "@/components/admin/access-state",
+        "@/components/admin/admin-header",
+        "@/components/admin/admin-shell",
+        "@/components/admin/data-state",
+        "@/lib/admin/access",
+        "@/lib/admin/data-errors",
+        "./editor",
+        "react",
+        "./library",
+        "@/lib/admin/commercial-components"
+      ],
+      "calls": [
+        "schema:pass",
+        "from:catalog_items",
+        "from:sites",
+        "from:catalog_item_option_groups",
+        "from:catalog_item_presentation",
+        "from:commercial_components",
+        "from:catalog_item_components",
+        "from:catalog_item_customization_templates",
+        "rpc:pass_list_template_compatibility"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/[id]/customization/editor.tsx",
+      "blob": "679fa15d5373debcab3b823d641b85e3ee0cbe3f",
+      "imports": [
+        "@/lib/admin/commercial-input",
+        "@/lib/admin/customization-intents",
+        "@/components/admin/admin-icon",
+        "react",
+        "@/lib/admin/catalog-drafts",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "@/lib/admin/assets",
+        "@/components/admin/data-state",
+        "./preview",
+        "@/components/admin/live-preview-layout",
+        "@/lib/admin/selection-rules",
+        "@/lib/admin/commercial-components",
+        "./composition",
+        "./component-authorization",
+        "./library",
+        "next/link"
+      ],
+      "calls": [
+        "rpc:pass_save_product_customization"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/[id]/customization/composition.tsx",
+      "blob": "ded9308c6f56be40e3cb4d4a66821984abd06721",
+      "imports": [
+        "react",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "@/lib/admin/commercial-components"
+      ],
+      "calls": [
+        "rpc:pass_save_commercial_component",
+        "rpc:pass_save_item_component"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/[id]/customization/component-authorization.tsx",
+      "blob": "539111e11e89152fb463da93b59b236bb97c645a",
+      "imports": [
+        "react",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "@/lib/admin/commercial-input",
+        "@/lib/admin/component-authorization",
+        "@/lib/admin/commercial-components"
+      ],
+      "calls": [
+        "rpc:pass_save_commercial_component",
+        "rpc:pass_save_item_component"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/[id]/customization/library.tsx",
+      "blob": "1da14032933e007727679348c7a30d12eeb76493",
+      "imports": [
+        "next/link",
+        "react",
+        "@/lib/admin/commercial-input",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "./editor"
+      ],
+      "calls": [
+        "rpc:pass_save_template",
+        "rpc:pass_save_template_assignment",
+        "rpc:pass_delete_unused_template"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/[id]/customization/preview.tsx",
+      "blob": "40029ae43e4e6b705edcb07fe61ae7c07a69c2f0",
+      "imports": [
+        "react",
+        "@/lib/admin/catalog-setup",
+        "./editor"
+      ],
+      "calls": [],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    },
+    {
+      "path": "pass-admin/src/app/catalog/collections/[id]/builder.tsx",
+      "blob": "84956ce1a187d222758237f7e4bd2caa430403d6",
+      "imports": [
+        "react",
+        "next/link",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "@/components/admin/data-state",
+        "@/lib/admin/category-hierarchy"
+      ],
+      "calls": [
+        "rpc:pass_save_collection_layout"
+      ],
+      "status": "CUERPO_LEIDO_EXTRACCION_LEXICA"
+    }
+  ]
+}
