@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-04",
+  "repo": "vento-group-sas/vento-pulso",
+  "method": "GET branch collection; exact heads before this commit. Recompare before extraction.",
+  "branches": [
+    {
+      "branch": "docs/reuse-first-pass-admin-standard",
+      "commit": "9d9c3946a38b67dfa2080fba9fe039a1a31671c7",
+      "protected": false
+    },
+    {
+      "branch": "feat/pos-v2-native-offer-domain-20261022",
+      "commit": "71dd4811614c2df965a869421fecd78d87a7e45f",
+      "protected": false
+    },
+    {
+      "branch": "feature/pulso-native-pos-domain-core-20261022",
+      "commit": "2969c335c68d98a7168e9741bd1a1ca9ddd20833",
+      "protected": false
+    },
+    {
+      "branch": "feature/pulso-native-pos-retire-import-20261022",
+      "commit": "8526514c6d545c4b585f5ddef630a5f4d51b4ab1",
+      "protected": false
+    },
+    {
+      "branch": "handoff/pc-20261106",
+      "commit": "a5865fc4978dff496a475b6ddc513bba9a25700c",
+      "protected": false
+    },
+    {
+      "branch": "main",
+      "commit": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "protected": true
+    },
+    {
+      "branch": "shell-ci-018-global",
+      "commit": "73692ab5792db184741c1b444b468fe6d91b9dec",
+      "protected": false
+    }
+  ],
+  "source_snapshots": {
+    "pass": "9cefbb671ee43bbad06817364daea507ece7f99f",
+    "shell": "607cf7878989ed2961598fe7b5fc40d7440ae770",
+    "anima": "8cbf58929e3dd985bf9a0b8e9516dbf50260d722",
+    "numera": "72461250f7e5b96ac9ed1877e6bb7a7087da5c18"
+  }
+}
