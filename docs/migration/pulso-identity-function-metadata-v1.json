@@ -1,0 +1,517 @@
+{
+  "source": "vento-pass-dev",
+  "method": "SELECT pg_proc metadata only for previously reconciled name set. Compare prior DDL hash; not complete dependency, security or exposed schema audit.",
+  "functions": [
+    {
+      "name": "pass_private.access_shadow_can",
+      "args": "p_permission text, p_site uuid",
+      "result_type": "boolean",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": false,
+      "ddl_md5": "346cb951883ed2459e311e3718ced6f6"
+    },
+    {
+      "name": "pass_private.approve_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "e1136883b0a401f4e953f233d3a13046"
+    },
+    {
+      "name": "pass_private.archive_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "b29e1cf2194d03c58e5a759e3e9206b7"
+    },
+    {
+      "name": "pass_private.catalog_consult_sites_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "2ff9030f4aca853c7d4d403af086846d"
+    },
+    {
+      "name": "pass_private.catalog_product_content_sites_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "4b133b7837cdffe714f341428107c22f"
+    },
+    {
+      "name": "pass_private.custom_operational_permissions_v1",
+      "args": "",
+      "result_type": "text[]",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "i",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": false,
+      "ddl_md5": "4d88b5c3cdc1f01e5ceb1316bcd23beb"
+    },
+    {
+      "name": "pass_private.custom_role_account_lookup_v1",
+      "args": "p_email text",
+      "result_type": "uuid",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "09c8d57aa259d399d33c796d4eb2343e"
+    },
+    {
+      "name": "pass_private.custom_role_candidate_can",
+      "args": "p_permission text, p_site uuid",
+      "result_type": "boolean",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": false,
+      "ddl_md5": "a42e3ab418710c062d219f0f412bf081"
+    },
+    {
+      "name": "pass_private.custom_role_console_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "d4b16d932c0a0bc6536843acd6baa9be"
+    },
+    {
+      "name": "pass_private.custom_role_snapshot",
+      "args": "p_role uuid",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": false,
+      "ddl_md5": "ce318c74899d3cd718bd434abb54e7f6"
+    },
+    {
+      "name": "pass_private.custom_roles_require_owner",
+      "args": "",
+      "result_type": "void",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": false,
+      "ddl_md5": "66469aa9290ebc69d792272f49078e4d"
+    },
+    {
+      "name": "pass_private.list_custom_roles_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "b3b69438c9e706c1fe5409175b3d5edc"
+    },
+    {
+      "name": "pass_private.list_staff_access",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "890c97aadb03cd2d179fb5e05e22e1c0"
+    },
+    {
+      "name": "pass_private.operational_access_context_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "74eb1cc69f4378b5a903d00d8ad9ae0f"
+    },
+    {
+      "name": "pass_private.operational_access_context_v2",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "72bea8651645b82df866eaece83a5cb2"
+    },
+    {
+      "name": "pass_private.operational_permission_can",
+      "args": "p_permission text, p_site uuid",
+      "result_type": "boolean",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": false,
+      "ddl_md5": "865e66d40a74da9146d4a76483d670a8"
+    },
+    {
+      "name": "pass_private.save_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid, p_requested boolean",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "86b1da6e4844576d0916083bf34484ea"
+    },
+    {
+      "name": "pass_private.save_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid, p_name text, p_description text, p_permissions text[]",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "6a18e0f81fb155870299ccf995cef151"
+    },
+    {
+      "name": "pass_private.save_staff_access",
+      "args": "p_user uuid, p_email text, p_site uuid, p_role text, p_active boolean",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "09fe122cd2c3a6ccf15d58f4c267cf5a"
+    },
+    {
+      "name": "public.pass_admin_is_member",
+      "args": "",
+      "result_type": "boolean",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "2c007a145e366ec58b11c2dc73d1688e"
+    },
+    {
+      "name": "public.pass_approve_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "3384d90d8d03ff3045f5ace9c4ca2c9d"
+    },
+    {
+      "name": "public.pass_archive_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "d3fc361509ca8b6a8f34df830731245f"
+    },
+    {
+      "name": "public.pass_can_manage_sites",
+      "args": "",
+      "result_type": "boolean",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "722a8f8490b679f156f3eb8d42666299"
+    },
+    {
+      "name": "public.pass_catalog_consult_sites_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "cfbba085b8b4df2cc19f6b7b1a707091"
+    },
+    {
+      "name": "public.pass_catalog_product_content_sites_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "b51edb7feccc9d96ddb06c105d34bd47"
+    },
+    {
+      "name": "public.pass_custom_role_account_lookup_v1",
+      "args": "p_email text",
+      "result_type": "uuid",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "33bc46e461feeb6ef3ce37780133d194"
+    },
+    {
+      "name": "public.pass_custom_role_console_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "337af3a89f5ab000cdf88dc34203fc94"
+    },
+    {
+      "name": "public.pass_list_custom_roles_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "84825bc4a0d8db3a3bf27cfdb4dc2e36"
+    },
+    {
+      "name": "public.pass_list_staff_access",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "2b5d0fe5ad42ff712f3b972f15da604f"
+    },
+    {
+      "name": "public.pass_operational_access_context_v1",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "f8e5e1f416c0ef43329b38eecd8259fb"
+    },
+    {
+      "name": "public.pass_operational_access_context_v2",
+      "args": "",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "6f48eba1a3734bc52ea607527d74ba59"
+    },
+    {
+      "name": "public.pass_save_custom_assignment_v1",
+      "args": "p_user uuid, p_site uuid, p_role uuid, p_role_revision uuid, p_expected uuid, p_requested boolean",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "2973e29e54d2446ed2e5301643157c2e"
+    },
+    {
+      "name": "public.pass_save_custom_role_v1",
+      "args": "p_role uuid, p_expected uuid, p_name text, p_description text, p_permissions text[]",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "06c8e44109461110009412860fa290a0"
+    },
+    {
+      "name": "public.pass_save_staff_access",
+      "args": "p_user uuid, p_email text, p_site uuid, p_role text, p_active boolean",
+      "result_type": "jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "anon_exec": false,
+      "authenticated_exec": true,
+      "ddl_md5": "6bb876fd633721f2349b8e26f36cfd8b"
+    }
+  ],
+  "changedSincePrior": []
+}
