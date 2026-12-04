@@ -1,0 +1,3344 @@
+{
+  "source": "vento-pass-dev",
+  "method": "Read-only catalog metadata, no business rows or secrets. Filter pass schema catalog/commercial/operational availability + site context; policy roles are source database OIDs, not portable role mapping. Not a migration or complete grant/index audit.",
+  "tables": [
+    {
+      "name": "pass.catalog_item_collections",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "catalog_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "commercial_collection_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "is_primary",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_collections_catalog_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (catalog_item_id) REFERENCES pass.catalog_items(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_collections_commercial_collection_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (commercial_collection_id) REFERENCES pass.commercial_collections(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_collections_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_catalog_item_collections_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_collections_unique",
+          "type": "u",
+          "definition": "UNIQUE (catalog_item_id, commercial_collection_id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_collections_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('item'::text, catalog_item_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_collections_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM pass.catalog_items ci\n  WHERE ((ci.id = catalog_item_collections.catalog_item_id) AND (ci.is_active = true)))) AND (EXISTS ( SELECT 1\n   FROM pass.commercial_collections cc\n  WHERE ((cc.id = catalog_item_collections.commercial_collection_id) AND (cc.is_active = true) AND ((cc.starts_at IS NULL) OR (cc.starts_at <= now())) AND ((cc.ends_at IS NULL) OR (cc.ends_at >= now()))))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('item'::text, catalog_item_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_collections FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('item', 'catalog_item_id')"
+        },
+        {
+          "name": "pass_catalog_item_collections_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_collections_set_updated_at BEFORE UPDATE ON pass.catalog_item_collections FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_catalog_item_collections_validate_site",
+          "function": "pass.validate_catalog_item_collection_site()",
+          "definition": "CREATE TRIGGER pass_catalog_item_collections_validate_site BEFORE INSERT OR UPDATE OF catalog_item_id, commercial_collection_id ON pass.catalog_item_collections FOR EACH ROW EXECUTE FUNCTION pass.validate_catalog_item_collection_site()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_components",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": false,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "catalog_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "component_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "is_included",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "can_remove",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "can_add",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_components_catalog_item_id_component_id_key",
+          "type": "u",
+          "definition": "UNIQUE (catalog_item_id, component_id)"
+        },
+        {
+          "name": "catalog_item_components_catalog_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (catalog_item_id) REFERENCES pass.catalog_items(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "catalog_item_components_check",
+          "type": "c",
+          "definition": "CHECK (((NOT can_remove) OR is_included))"
+        },
+        {
+          "name": "catalog_item_components_check1",
+          "type": "c",
+          "definition": "CHECK ((is_included OR can_add))"
+        },
+        {
+          "name": "catalog_item_components_component_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (component_id) REFERENCES pass.commercial_components(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "catalog_item_components_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "item_component_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "(( SELECT pass_can_manage_sites() AS pass_can_manage_sites) AND pass_private.catalog_manager_read_scope('item'::text, catalog_item_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('item'::text, catalog_item_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_components FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('item', 'catalog_item_id')"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_customization_template_assignments",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "catalog_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_customization_template_assign_catalog_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (catalog_item_id) REFERENCES pass.catalog_items(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_customization_template_assignment_template_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (template_id) REFERENCES pass.catalog_item_customization_templates(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_customization_template_assignments_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (catalog_item_id, template_id)"
+        },
+        {
+          "name": "pass_catalog_item_customization_template_assignments_metadata_o",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_customization_template__manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('item'::text, catalog_item_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_customization_template__public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM pass.catalog_items item\n  WHERE ((item.id = catalog_item_customization_template_assignments.catalog_item_id) AND (item.is_active = true)))) AND (EXISTS ( SELECT 1\n   FROM pass.catalog_item_customization_templates template\n  WHERE ((template.id = catalog_item_customization_template_assignments.template_id) AND (template.is_active = true)))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('item'::text, catalog_item_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_customization_template_assignments FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('item', 'catalog_item_id')"
+        },
+        {
+          "name": "pass_catalog_item_customization_template_assignments_set_update",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_customization_template_assignments_set_update BEFORE UPDATE ON pass.catalog_item_customization_template_assignments FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_catalog_template_assignment_same_site",
+          "function": "pass.validate_catalog_template_site()",
+          "definition": "CREATE TRIGGER pass_catalog_template_assignment_same_site BEFORE INSERT OR UPDATE OF template_id, catalog_item_id ON pass.catalog_item_customization_template_assignments FOR EACH ROW EXECUTE FUNCTION pass.validate_catalog_template_site()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_customization_template_groups",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "option_group_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_customization_template_groups_option_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_group_id) REFERENCES pass.catalog_item_option_groups(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_customization_template_groups_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (template_id, option_group_id)"
+        },
+        {
+          "name": "catalog_item_customization_template_groups_template_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (template_id) REFERENCES pass.catalog_item_customization_templates(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "pass_catalog_item_customization_template_groups_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_customization_template__manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('template'::text, template_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_customization_template__public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM pass.catalog_item_customization_templates template\n  WHERE ((template.id = catalog_item_customization_template_groups.template_id) AND (template.is_active = true)))) AND (EXISTS ( SELECT 1\n   FROM (pass.catalog_item_option_groups option_group\n     JOIN pass.catalog_items item ON ((item.id = option_group.catalog_item_id)))\n  WHERE ((option_group.id = catalog_item_customization_template_groups.option_group_id) AND (option_group.is_active = true) AND (item.is_active = true)))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('template'::text, template_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_customization_template_groups FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('template', 'template_id')"
+        },
+        {
+          "name": "pass_catalog_item_customization_template_groups_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_customization_template_groups_set_updated_at BEFORE UPDATE ON pass.catalog_item_customization_template_groups FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_catalog_template_group_same_site",
+          "function": "pass.validate_catalog_template_site()",
+          "definition": "CREATE TRIGGER pass_catalog_template_group_same_site BEFORE INSERT OR UPDATE OF template_id, option_group_id ON pass.catalog_item_customization_template_groups FOR EACH ROW EXECUTE FUNCTION pass.validate_catalog_template_site()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_customization_templates",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_customization_templates_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "catalog_item_customization_templates_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pass_catalog_item_customization_templates_code_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(code)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_customization_templates_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_customization_templates_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(name)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_customization_templates_site_code_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, code)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_customization_templates_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('site'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_customization_templates_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM pass.sites s\n  WHERE ((s.id = catalog_item_customization_templates.site_id) AND s.is_active))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_customization_templates FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "pass_catalog_item_customization_templates_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_customization_templates_set_updated_at BEFORE UPDATE ON pass.catalog_item_customization_templates FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_option_consumption_rules",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "option_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "quantity_per_option",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "stock_unit_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "input_quantity_per_option",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "input_unit_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "conversion_factor_to_stock",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "input_uom_profile_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "source_location_strategy",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "source_location_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "source_location_position_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "effect_type",
+          "type": "text",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_option_consumption_rules_option_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_id) REFERENCES pass.catalog_item_options(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_option_consumption_rules_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_code_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(code)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_effect_type_check",
+          "type": "c",
+          "definition": "CHECK ((effect_type = ANY (ARRAY['additive'::text, 'replacement'::text])))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_factor_check",
+          "type": "c",
+          "definition": "CHECK ((conversion_factor_to_stock > (0)::numeric))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_input_qty_check",
+          "type": "c",
+          "definition": "CHECK (((input_quantity_per_option IS NULL) OR (input_quantity_per_option > (0)::numeric)))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_location_strategy_ch",
+          "type": "c",
+          "definition": "CHECK ((((source_location_strategy = 'product_production_location'::text) AND (source_location_id IS NULL) AND (source_location_position_id IS NULL)) OR ((source_location_strategy = 'explicit_location'::text) AND (source_location_id IS NOT NULL) AND (source_location_position_id IS NULL)) OR ((source_location_strategy = 'explicit_position'::text) AND (source_location_id IS NOT NULL) AND (source_location_position_id IS NOT NULL))))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(name)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_option_code_key",
+          "type": "u",
+          "definition": "UNIQUE (option_id, code)"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity_per_option > (0)::numeric))"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_strategy_check",
+          "type": "c",
+          "definition": "CHECK ((source_location_strategy = ANY (ARRAY['product_production_location'::text, 'explicit_location'::text, 'explicit_position'::text])))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('option'::text, option_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_option_consumption_rules FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('option', 'option_id')"
+        },
+        {
+          "name": "pass_catalog_item_option_consumption_rules_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_option_consumption_rules_set_updated_at BEFORE UPDATE ON pass.catalog_item_option_consumption_rules FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_option_groups",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "catalog_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "selection_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_required",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "min_select",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "max_select",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "display_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_collapsible",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "default_collapsed",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "helper_text",
+          "type": "text",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_option_groups_catalog_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (catalog_item_id) REFERENCES pass.catalog_items(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_option_groups_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_code_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(code)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_display_type_check",
+          "type": "c",
+          "definition": "CHECK ((display_type = ANY (ARRAY['radio'::text, 'checkbox'::text, 'plus'::text, 'upsell'::text])))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_item_code_key",
+          "type": "u",
+          "definition": "UNIQUE (catalog_item_id, code)"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_max_select_check",
+          "type": "c",
+          "definition": "CHECK ((max_select >= 1))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_min_select_check",
+          "type": "c",
+          "definition": "CHECK ((min_select >= 0))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(name)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_required_min_check",
+          "type": "c",
+          "definition": "CHECK (((is_required = false) OR (min_select >= 1)))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_select_range_check",
+          "type": "c",
+          "definition": "CHECK ((max_select >= min_select))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_selection_type_check",
+          "type": "c",
+          "definition": "CHECK ((selection_type = ANY (ARRAY['single'::text, 'multiple'::text])))"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_single_max_check",
+          "type": "c",
+          "definition": "CHECK (((selection_type <> 'single'::text) OR (max_select = 1)))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_option_groups_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('item'::text, catalog_item_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_option_groups_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM pass.catalog_items item\n  WHERE ((item.id = catalog_item_option_groups.catalog_item_id) AND (item.is_active = true)))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('item'::text, catalog_item_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_option_groups FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('item', 'catalog_item_id')"
+        },
+        {
+          "name": "pass_catalog_item_option_groups_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_option_groups_set_updated_at BEFORE UPDATE ON pass.catalog_item_option_groups FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_shared_group_guard",
+          "function": "pass_private.guard_shared_group()",
+          "definition": "CREATE TRIGGER pass_shared_group_guard BEFORE DELETE OR UPDATE ON pass.catalog_item_option_groups FOR EACH ROW EXECUTE FUNCTION pass_private.guard_shared_group()"
+        },
+        {
+          "name": "pass_template_own_group_code_guard",
+          "function": "pass_private.guard_template_own_group_code()",
+          "definition": "CREATE TRIGGER pass_template_own_group_code_guard BEFORE INSERT OR UPDATE OF code, catalog_item_id ON pass.catalog_item_option_groups FOR EACH ROW EXECUTE FUNCTION pass_private.guard_template_own_group_code()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_option_recipe_effects",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "option_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "effect_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "target_ingredient_product_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "recipe_component_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "quantity_mode",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "quantity_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "stock_unit_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_option_recipe_effects_option_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_id) REFERENCES pass.catalog_item_options(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_option_recipe_effects_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_catalog_item_option_recipe_effects_component_code_check",
+          "type": "c",
+          "definition": "CHECK (((recipe_component_code IS NULL) OR (length(btrim(recipe_component_code)) > 0)))"
+        },
+        {
+          "name": "pass_catalog_item_option_recipe_effects_effect_type_check",
+          "type": "c",
+          "definition": "CHECK ((effect_type = ANY (ARRAY['removal'::text, 'replacement'::text])))"
+        },
+        {
+          "name": "pass_catalog_item_option_recipe_effects_fixed_qty_check",
+          "type": "c",
+          "definition": "CHECK ((((quantity_mode = 'full_recipe_component'::text) AND (quantity_amount IS NULL)) OR ((quantity_mode = 'fixed_quantity'::text) AND (quantity_amount IS NOT NULL) AND (quantity_amount > (0)::numeric))))"
+        },
+        {
+          "name": "pass_catalog_item_option_recipe_effects_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_option_recipe_effects_quantity_mode_check",
+          "type": "c",
+          "definition": "CHECK ((quantity_mode = ANY (ARRAY['full_recipe_component'::text, 'fixed_quantity'::text])))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('option'::text, option_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_option_recipe_effects FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('option', 'option_id')"
+        },
+        {
+          "name": "pass_catalog_item_option_recipe_effects_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_option_recipe_effects_set_updated_at BEFORE UPDATE ON pass.catalog_item_option_recipe_effects FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_options",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "option_group_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "price_delta_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "is_default",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "effect_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "linked_catalog_item_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "linked_quantity",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "opens_linked_detail",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "component_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "replaced_component_id",
+          "type": "uuid",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_options_component_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (component_id) REFERENCES pass.commercial_components(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "catalog_item_options_linked_catalog_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (linked_catalog_item_id) REFERENCES pass.catalog_items(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "name": "catalog_item_options_option_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_group_id) REFERENCES pass.catalog_item_option_groups(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_options_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "catalog_item_options_replaced_component_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (replaced_component_id) REFERENCES pass.commercial_components(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "pass_catalog_item_options_code_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(code)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_options_effect_type_check",
+          "type": "c",
+          "definition": "CHECK ((effect_type = ANY (ARRAY['preference'::text, 'additive'::text, 'replacement'::text, 'removal'::text])))"
+        },
+        {
+          "name": "pass_catalog_item_options_group_code_key",
+          "type": "u",
+          "definition": "UNIQUE (option_group_id, code)"
+        },
+        {
+          "name": "pass_catalog_item_options_linked_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((linked_quantity > (0)::numeric))"
+        },
+        {
+          "name": "pass_catalog_item_options_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_options_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(name)) > 0))"
+        },
+        {
+          "name": "pass_catalog_item_options_price_delta_check",
+          "type": "c",
+          "definition": "CHECK ((price_delta_amount >= (0)::numeric))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_options_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('group'::text, option_group_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_options_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM (pass.catalog_item_option_groups option_group\n     JOIN pass.catalog_items item ON ((item.id = option_group.catalog_item_id)))\n  WHERE ((option_group.id = catalog_item_options.option_group_id) AND (option_group.is_active = true) AND (item.is_active = true)))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('group'::text, option_group_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_options FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('group', 'option_group_id')"
+        },
+        {
+          "name": "pass_catalog_item_options_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_options_set_updated_at BEFORE UPDATE ON pass.catalog_item_options FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_catalog_item_options_validate_rappi_level",
+          "function": "pass.validate_catalog_item_option_rappi_level()",
+          "definition": "CREATE TRIGGER pass_catalog_item_options_validate_rappi_level BEFORE INSERT OR UPDATE ON pass.catalog_item_options FOR EACH ROW EXECUTE FUNCTION pass.validate_catalog_item_option_rappi_level()"
+        },
+        {
+          "name": "pass_commercial_input_options_v1",
+          "function": "pass_private.guard_commercial_input_v1()",
+          "definition": "CREATE TRIGGER pass_commercial_input_options_v1 BEFORE INSERT OR UPDATE ON pass.catalog_item_options FOR EACH ROW EXECUTE FUNCTION pass_private.guard_commercial_input_v1('prices')"
+        },
+        {
+          "name": "pass_shared_option_guard",
+          "function": "pass_private.guard_shared_group()",
+          "definition": "CREATE TRIGGER pass_shared_option_guard BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_options FOR EACH ROW EXECUTE FUNCTION pass_private.guard_shared_group()"
+        },
+        {
+          "name": "pass_template_option_cycle_guard",
+          "function": "pass_private.guard_template_option_cycle()",
+          "definition": "CREATE TRIGGER pass_template_option_cycle_guard AFTER INSERT OR UPDATE OF linked_catalog_item_id ON pass.catalog_item_options FOR EACH ROW EXECUTE FUNCTION pass_private.guard_template_option_cycle()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_item_presentation",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "catalog_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "surface",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "card_layout",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "opens_detail_modal",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "is_highlighted",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "sort_weight",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "allow_customer_note",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "note_placeholder",
+          "type": "text",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_item_presentation_catalog_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (catalog_item_id) REFERENCES pass.catalog_items(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "catalog_item_presentation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_catalog_item_presentation_card_layout_check",
+          "type": "c",
+          "definition": "CHECK ((card_layout = ANY (ARRAY['compact'::text, 'featured'::text])))"
+        },
+        {
+          "name": "pass_catalog_item_presentation_item_surface_key",
+          "type": "u",
+          "definition": "UNIQUE (catalog_item_id, surface)"
+        },
+        {
+          "name": "pass_catalog_item_presentation_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_item_presentation_surface_check",
+          "type": "c",
+          "definition": "CHECK ((surface = 'vento_pass_menu'::text))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_item_presentation_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('item'::text, catalog_item_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_item_presentation_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "(EXISTS ( SELECT 1\n   FROM pass.catalog_items item\n  WHERE ((item.id = catalog_item_presentation.catalog_item_id) AND (item.is_active = true))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('item'::text, catalog_item_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_item_presentation FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('item', 'catalog_item_id')"
+        },
+        {
+          "name": "pass_catalog_item_presentation_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_item_presentation_set_updated_at BEFORE UPDATE ON pass.catalog_item_presentation FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_items",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "category_label",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "price_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "compare_at_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "is_featured",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "badges",
+          "type": "text[]",
+          "not_null": true
+        },
+        {
+          "name": "fulfillment_modes",
+          "type": "text[]",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "remission_image_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "commercial_category_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_items_archive_inactive",
+          "type": "c",
+          "definition": "CHECK (((archived_at IS NULL) OR (NOT is_active)))"
+        },
+        {
+          "name": "catalog_items_commercial_category_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (commercial_category_id) REFERENCES pass.commercial_categories(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "catalog_items_id_site_unique",
+          "type": "u",
+          "definition": "UNIQUE (id, site_id)"
+        },
+        {
+          "name": "catalog_items_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "catalog_items_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pass_catalog_items_compare_nonnegative",
+          "type": "c",
+          "definition": "CHECK (((compare_at_amount IS NULL) OR (compare_at_amount >= (0)::numeric)))"
+        },
+        {
+          "name": "pass_catalog_items_fulfillment_modes_check",
+          "type": "c",
+          "definition": "CHECK (((fulfillment_modes <@ ARRAY['delivery'::text, 'pickup'::text, 'on_premise'::text]) AND (cardinality(fulfillment_modes) > 0)))"
+        },
+        {
+          "name": "pass_catalog_items_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_items_price_nonnegative",
+          "type": "c",
+          "definition": "CHECK ((price_amount >= (0)::numeric))"
+        },
+        {
+          "name": "pass_catalog_items_site_code_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, code)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_items_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('site'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_items_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND (EXISTS ( SELECT 1\n   FROM pass.sites s\n  WHERE ((s.id = catalog_items.site_id) AND s.is_active))) AND (EXISTS ( SELECT 1\n   FROM pass.commercial_categories c\n  WHERE ((c.id = catalog_items.commercial_category_id) AND (c.site_id = catalog_items.site_id) AND c.is_active))) AND (price_amount > (0)::numeric))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_items FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "pass_catalog_items_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_items_set_updated_at BEFORE UPDATE ON pass.catalog_items FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_catalog_items_validate_product_site",
+          "function": "pass.validate_catalog_item_product_site()",
+          "definition": "CREATE TRIGGER pass_catalog_items_validate_product_site BEFORE INSERT OR UPDATE ON pass.catalog_items FOR EACH ROW EXECUTE FUNCTION pass.validate_catalog_item_product_site()"
+        },
+        {
+          "name": "pass_commercial_input_prices_v1",
+          "function": "pass_private.guard_commercial_input_v1()",
+          "definition": "CREATE TRIGGER pass_commercial_input_prices_v1 BEFORE INSERT OR UPDATE ON pass.catalog_items FOR EACH ROW EXECUTE FUNCTION pass_private.guard_commercial_input_v1('prices')"
+        }
+      ]
+    },
+    {
+      "name": "pass.catalog_option_visual_assets",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "asset_key",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "linked_product_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "linked_ingredient_product_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "option_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "normalized_option_name",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_option_visual_assets_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "catalog_option_visual_assets_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "pass_catalog_option_visual_assets_asset_key_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(asset_key)) > 0))"
+        },
+        {
+          "name": "pass_catalog_option_visual_assets_display_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(display_name)) > 0))"
+        },
+        {
+          "name": "pass_catalog_option_visual_assets_image_url_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(image_url)) > 0))"
+        },
+        {
+          "name": "pass_catalog_option_visual_assets_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_catalog_option_visual_assets_scope_check",
+          "type": "c",
+          "definition": "CHECK ((scope = ANY (ARRAY['extra'::text, 'ingredient'::text, 'topping'::text, 'sauce'::text, 'removal'::text, 'replacement'::text, 'recommendation'::text, 'generic'::text])))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "catalog_option_visual_assets_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('asset_site'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "catalog_option_visual_assets_public_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((is_active = true) AND ((site_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM pass.sites s\n  WHERE ((s.id = catalog_option_visual_assets.site_id) AND s.is_active)))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.catalog_option_visual_assets FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "pass_catalog_option_visual_assets_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_catalog_option_visual_assets_set_updated_at BEFORE UPDATE ON pass.catalog_option_visual_assets FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.commercial_categories",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "commercial_categories_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "commercial_categories_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pass_category_not_self",
+          "type": "c",
+          "definition": "CHECK ((parent_id IS DISTINCT FROM id))"
+        },
+        {
+          "name": "pass_category_parent_same_site",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id, parent_id) REFERENCES pass.commercial_categories(site_id, id)"
+        },
+        {
+          "name": "pass_category_site_id_unique",
+          "type": "u",
+          "definition": "UNIQUE (site_id, id)"
+        },
+        {
+          "name": "pass_commercial_categories_code_not_blank",
+          "type": "c",
+          "definition": "CHECK ((btrim(code) <> ''::text))"
+        },
+        {
+          "name": "pass_commercial_categories_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_commercial_categories_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((btrim(name) <> ''::text))"
+        },
+        {
+          "name": "pass_commercial_categories_site_code_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, code)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "commercial_categories_active_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "(is_active AND (EXISTS ( SELECT 1\n   FROM pass.sites s\n  WHERE ((s.id = commercial_categories.site_id) AND s.is_active))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "commercial_categories_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('site'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.commercial_categories FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "pass_category_hierarchy_guard",
+          "function": "pass_private.guard_category_hierarchy()",
+          "definition": "CREATE TRIGGER pass_category_hierarchy_guard BEFORE INSERT OR UPDATE OF parent_id, site_id, is_active ON pass.commercial_categories FOR EACH ROW EXECUTE FUNCTION pass_private.guard_category_hierarchy()"
+        },
+        {
+          "name": "pass_commercial_categories_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_commercial_categories_set_updated_at BEFORE UPDATE ON pass.commercial_categories FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_commercial_categories_sync_main_collections",
+          "function": "pass.sync_active_category_to_main_collections()",
+          "definition": "CREATE TRIGGER pass_commercial_categories_sync_main_collections AFTER INSERT OR UPDATE OF site_id, is_active, sort_order ON pass.commercial_categories FOR EACH ROW EXECUTE FUNCTION pass.sync_active_category_to_main_collections()"
+        }
+      ]
+    },
+    {
+      "name": "pass.commercial_collection_categories",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "collection_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "commercial_category_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "commercial_collection_categories_collection_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (collection_id) REFERENCES pass.commercial_collections(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "commercial_collection_categories_commercial_category_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (commercial_category_id) REFERENCES pass.commercial_categories(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "commercial_collection_categories_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_commercial_collection_categories_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_commercial_collection_categories_unique",
+          "type": "u",
+          "definition": "UNIQUE (collection_id, commercial_category_id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "commercial_collection_categories_active_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "(is_active AND (EXISTS ( SELECT 1\n   FROM (pass.commercial_collections c\n     JOIN pass.commercial_categories a ON (((a.id = commercial_collection_categories.commercial_category_id) AND (a.site_id = c.site_id))))\n  WHERE ((c.id = commercial_collection_categories.collection_id) AND c.is_active AND a.is_active AND ((c.starts_at IS NULL) OR (c.starts_at <= now())) AND ((c.ends_at IS NULL) OR (c.ends_at >= now())) AND (EXISTS ( SELECT 1\n           FROM pass.sites s\n          WHERE ((s.id = c.site_id) AND s.is_active)))))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "commercial_collection_categories_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('collection'::text, collection_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "pass_private.archive_scope_visible('collection'::text, collection_id)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.commercial_collection_categories FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('collection', 'collection_id')"
+        },
+        {
+          "name": "pass_commercial_collection_categories_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_commercial_collection_categories_set_updated_at BEFORE UPDATE ON pass.commercial_collection_categories FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_commercial_collection_categories_validate_site",
+          "function": "pass.validate_commercial_collection_category_site()",
+          "definition": "CREATE TRIGGER pass_commercial_collection_categories_validate_site BEFORE INSERT OR UPDATE OF collection_id, commercial_category_id ON pass.commercial_collection_categories FOR EACH ROW EXECUTE FUNCTION pass.validate_commercial_collection_category_site()"
+        }
+      ]
+    },
+    {
+      "name": "pass.commercial_collections",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "subtitle",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "hero_image_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "commercial_collections_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "commercial_collections_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pass_commercial_collections_code_not_blank",
+          "type": "c",
+          "definition": "CHECK ((btrim(code) <> ''::text))"
+        },
+        {
+          "name": "pass_commercial_collections_date_range",
+          "type": "c",
+          "definition": "CHECK (((starts_at IS NULL) OR (ends_at IS NULL) OR (starts_at <= ends_at)))"
+        },
+        {
+          "name": "pass_commercial_collections_kind_not_blank",
+          "type": "c",
+          "definition": "CHECK ((btrim(kind) <> ''::text))"
+        },
+        {
+          "name": "pass_commercial_collections_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "pass_commercial_collections_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((btrim(name) <> ''::text))"
+        },
+        {
+          "name": "pass_commercial_collections_site_code_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, code)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "commercial_collections_active_read",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "(is_active AND (EXISTS ( SELECT 1\n   FROM pass.sites s\n  WHERE ((s.id = commercial_collections.site_id) AND s.is_active))) AND ((starts_at IS NULL) OR (starts_at <= now())) AND ((ends_at IS NULL) OR (ends_at >= now())))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "commercial_collections_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.catalog_manager_read_scope('site'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.commercial_collections FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "pass_commercial_collections_reconcile_items",
+          "function": "pass.reconcile_catalog_items_after_collection_status_change()",
+          "definition": "CREATE TRIGGER pass_commercial_collections_reconcile_items AFTER UPDATE OF is_active ON pass.commercial_collections FOR EACH ROW EXECUTE FUNCTION pass.reconcile_catalog_items_after_collection_status_change()"
+        },
+        {
+          "name": "pass_commercial_collections_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_commercial_collections_set_updated_at BEFORE UPDATE ON pass.commercial_collections FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        },
+        {
+          "name": "pass_commercial_collections_sync_categories",
+          "function": "pass.sync_main_collection_categories()",
+          "definition": "CREATE TRIGGER pass_commercial_collections_sync_categories AFTER INSERT OR UPDATE OF site_id, kind, is_active ON pass.commercial_collections FOR EACH ROW EXECUTE FUNCTION pass.sync_main_collection_categories()"
+        }
+      ]
+    },
+    {
+      "name": "pass.commercial_components",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": false,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_available",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "commercial_components_name_check",
+          "type": "c",
+          "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 200)))"
+        },
+        {
+          "name": "commercial_components_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "commercial_components_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "commercial_components_site_id_id_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "component_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "(( SELECT pass_can_manage_sites() AS pass_can_manage_sites) AND pass_private.catalog_manager_read_scope('site'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.commercial_components FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        }
+      ]
+    },
+    {
+      "name": "pass.commercial_promotions",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": false,
+      "auth_select": false,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "discount_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "discount_value",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "minimum_subtotal",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "maximum_discount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "total_limit",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "per_customer_limit",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "revision",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "commercial_promotions_check",
+          "type": "c",
+          "definition": "CHECK (((discount_value > (0)::numeric) AND (discount_value <= (100000000)::numeric) AND (scale(discount_value) <= 2) AND ((discount_type <> 'percent'::text) OR (discount_value < (100)::numeric))))"
+        },
+        {
+          "name": "commercial_promotions_check1",
+          "type": "c",
+          "definition": "CHECK ((ends_at > starts_at))"
+        },
+        {
+          "name": "commercial_promotions_check2",
+          "type": "c",
+          "definition": "CHECK (((total_limit IS NULL) OR (per_customer_limit IS NULL) OR (per_customer_limit <= total_limit)))"
+        },
+        {
+          "name": "commercial_promotions_code_check",
+          "type": "c",
+          "definition": "CHECK ((code ~ '^[A-Z0-9_-]{3,32}$'::text))"
+        },
+        {
+          "name": "commercial_promotions_discount_type_check",
+          "type": "c",
+          "definition": "CHECK ((discount_type = ANY (ARRAY['percent'::text, 'fixed'::text])))"
+        },
+        {
+          "name": "commercial_promotions_ends_at_check",
+          "type": "c",
+          "definition": "CHECK (isfinite(ends_at))"
+        },
+        {
+          "name": "commercial_promotions_maximum_discount_check",
+          "type": "c",
+          "definition": "CHECK (((maximum_discount > (0)::numeric) AND (maximum_discount <= (100000000)::numeric) AND (scale(maximum_discount) <= 2)))"
+        },
+        {
+          "name": "commercial_promotions_minimum_subtotal_check",
+          "type": "c",
+          "definition": "CHECK ((((minimum_subtotal >= (0)::numeric) AND (minimum_subtotal <= (100000000)::numeric)) AND (scale(minimum_subtotal) <= 2)))"
+        },
+        {
+          "name": "commercial_promotions_name_check",
+          "type": "c",
+          "definition": "CHECK (((length(name) >= 1) AND (length(name) <= 100)))"
+        },
+        {
+          "name": "commercial_promotions_per_customer_limit_check",
+          "type": "c",
+          "definition": "CHECK (((per_customer_limit >= 1) AND (per_customer_limit <= 1000000)))"
+        },
+        {
+          "name": "commercial_promotions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "commercial_promotions_site_id_code_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, code)"
+        },
+        {
+          "name": "commercial_promotions_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "commercial_promotions_starts_at_check",
+          "type": "c",
+          "definition": "CHECK (isfinite(starts_at))"
+        },
+        {
+          "name": "commercial_promotions_total_limit_check",
+          "type": "c",
+          "definition": "CHECK (((total_limit >= 1) AND (total_limit <= 1000000)))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.commercial_promotions FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        }
+      ]
+    },
+    {
+      "name": "pass.operational_availability",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": false,
+      "auth_select": false,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "target_kind",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "target_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "component_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "option_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "blocked",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "blocked_until",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "revision",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "operational_availability_check",
+          "type": "c",
+          "definition": "CHECK (((blocked_until IS NULL) OR (blocked AND isfinite(blocked_until))))"
+        },
+        {
+          "name": "operational_availability_component_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (component_id) REFERENCES pass.commercial_components(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "operational_availability_option_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_id) REFERENCES pass.catalog_item_options(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "operational_availability_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (site_id, target_kind, target_id)"
+        },
+        {
+          "name": "operational_availability_product_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (product_id) REFERENCES pass.catalog_items(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "operational_availability_reason_check",
+          "type": "c",
+          "definition": "CHECK (((reason IS NULL) OR (length(reason) <= 500)))"
+        },
+        {
+          "name": "operational_availability_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "operational_availability_target_kind_check",
+          "type": "c",
+          "definition": "CHECK ((target_kind = ANY (ARRAY['product'::text, 'component'::text, 'option'::text])))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.operational_availability FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        }
+      ]
+    },
+    {
+      "name": "pass.pass_satellites",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "subtitle",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "tags",
+          "type": "text[]",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "logo_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "watermark_icon",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "gradient_start",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "gradient_end",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "primary_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "background_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "text_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "text_secondary_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "card_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "border_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "indicator_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "loading_color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "review_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "maps_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "address_override",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "latitude_override",
+          "type": "double precision",
+          "not_null": false
+        },
+        {
+          "name": "longitude_override",
+          "type": "double precision",
+          "not_null": false
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "card_logo_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "header_logo_url",
+          "type": "text",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pass_satellites_code_key",
+          "type": "u",
+          "definition": "UNIQUE (code)"
+        },
+        {
+          "name": "pass_satellites_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pass_satellites_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pass_satellites_select_active",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "(is_active AND (EXISTS ( SELECT 1\n   FROM pass.sites s\n  WHERE ((s.id = pass_satellites.site_id) AND s.is_active))))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "pass_satellites_select_admin",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((EXISTS ( SELECT 1\n   FROM pass.staff_global_roles r\n  WHERE ((r.user_id = ( SELECT auth.uid() AS uid)) AND r.is_active AND (r.role = ANY (ARRAY['owner'::text, 'admin'::text]))))) AND pass_private.settings_policy_allowed('read'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.pass_satellites FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "pass_commercial_input_appearance_v1",
+          "function": "pass_private.guard_commercial_input_v1()",
+          "definition": "CREATE TRIGGER pass_commercial_input_appearance_v1 BEFORE INSERT OR UPDATE ON pass.pass_satellites FOR EACH ROW EXECUTE FUNCTION pass_private.guard_commercial_input_v1('appearance')"
+        },
+        {
+          "name": "pass_satellites_set_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER pass_satellites_set_updated_at BEFORE UPDATE ON pass.pass_satellites FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.site_settings",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": false,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "points_per_1000_cop",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "online_sales_enabled",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "delivery_enabled",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "checkout_enabled",
+          "type": "boolean",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "site_settings_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (site_id)"
+        },
+        {
+          "name": "site_settings_points_per_1000_cop_check",
+          "type": "c",
+          "definition": "CHECK (((points_per_1000_cop >= 0) AND (points_per_1000_cop <= 1000)))"
+        },
+        {
+          "name": "site_settings_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pass_site_settings_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "(( SELECT pass_can_manage_sites() AS pass_can_manage_sites) AND pass_private.settings_policy_allowed('read'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.site_settings FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "site_settings_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER site_settings_updated_at BEFORE UPDATE ON pass.site_settings FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ]
+    },
+    {
+      "name": "pass.sites",
+      "rls": true,
+      "force_rls": false,
+      "anon_select": true,
+      "auth_select": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "latitude",
+          "type": "numeric(10,8)",
+          "not_null": false
+        },
+        {
+          "name": "longitude",
+          "type": "numeric(11,8)",
+          "not_null": false
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "archived_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pass_sites_archive_state",
+          "type": "c",
+          "definition": "CHECK ((((archived_at IS NULL) AND (archived_by IS NULL)) OR ((archived_at IS NOT NULL) AND (archived_by IS NOT NULL) AND (NOT is_active))))"
+        },
+        {
+          "name": "sites_code_check",
+          "type": "c",
+          "definition": "CHECK (((length(btrim(code)) >= 2) AND (length(btrim(code)) <= 32)))"
+        },
+        {
+          "name": "sites_code_key",
+          "type": "u",
+          "definition": "UNIQUE (code)"
+        },
+        {
+          "name": "sites_name_check",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(name)) > 0))"
+        },
+        {
+          "name": "sites_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "e2e_lab_anon_hidden",
+          "check": null,
+          "roles": [
+            "16480"
+          ],
+          "using": "(id <> '389c28a9-7d92-42fa-878c-a0ca5a23f6c7'::uuid)",
+          "command": "r",
+          "permissive": false
+        },
+        {
+          "name": "e2e_lab_authenticated_scope",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "((id <> '389c28a9-7d92-42fa-878c-a0ca5a23f6c7'::uuid) OR (auth.uid() = ANY (ARRAY['b399308b-fade-49c8-b48a-6c8737147c8f'::uuid, '9e4bc9a2-b927-468b-b2c7-d1802fe06ce5'::uuid])) OR pass_can_manage_sites())",
+          "command": "r",
+          "permissive": false
+        },
+        {
+          "name": "pass_sites_active_select",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "is_active",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "pass_sites_manager_read",
+          "check": null,
+          "roles": [
+            "16481"
+          ],
+          "using": "(( SELECT pass_can_manage_sites() AS pass_can_manage_sites) AND pass_private.settings_policy_allowed('read'::text, id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "16480",
+            "16481"
+          ],
+          "using": "(archived_at IS NULL)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_row",
+          "function": "pass_private.guard_archived_site_row()",
+          "definition": "CREATE TRIGGER guard_archived_site_row BEFORE UPDATE ON pass.sites FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_row()"
+        }
+      ]
+    }
+  ]
+}

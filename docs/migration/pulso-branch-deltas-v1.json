@@ -1,0 +1,271 @@
+{
+  "snapshot_date": "2026-12-04",
+  "base": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+  "notes": "Comparaciones por nombre de rama al momento de la consulta; fijar SHA de cabeza antes de extraer. No equivalen a inspección completa de historial.",
+  "branches": [
+    {
+      "repository_full_name": "vento-group-sas/vento-pulso",
+      "base": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "head": "feat/pos-v2-native-offer-domain-20261022",
+      "status": "diverged",
+      "ahead_by": 9,
+      "behind_by": 1,
+      "total_commits": 9,
+      "too_large": null,
+      "base_commit": {
+        "sha": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/69e1656c91918c55ff2000ebc6e6ff74b3574942"
+      },
+      "merge_base_commit": {
+        "sha": "f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/f48c03ebba09439b2a36653b8624bd9c6d4b1db5"
+      },
+      "files": [
+        {
+          "filename": ".github/workflows/pulso-pos-v2-qa.yml",
+          "status": "added",
+          "additions": 50,
+          "deletions": 0,
+          "changes": 50,
+          "previous_filename": null
+        },
+        {
+          "filename": "docs/POS_V2_OFERTA_NATIVA.md",
+          "status": "added",
+          "additions": 76,
+          "deletions": 0,
+          "changes": 76,
+          "previous_filename": null
+        },
+        {
+          "filename": "package.json",
+          "status": "modified",
+          "additions": 4,
+          "deletions": 2,
+          "changes": 6,
+          "previous_filename": null
+        },
+        {
+          "filename": "scripts/quality/pulso-pos-v2-demo.mjs",
+          "status": "added",
+          "additions": 64,
+          "deletions": 0,
+          "changes": 64,
+          "previous_filename": null
+        },
+        {
+          "filename": "scripts/quality/pulso-pos-v2-offer.test.mjs",
+          "status": "added",
+          "additions": 241,
+          "deletions": 0,
+          "changes": 241,
+          "previous_filename": null
+        },
+        {
+          "filename": "src/modules/pos-v2/domain/offer.mjs",
+          "status": "added",
+          "additions": 253,
+          "deletions": 0,
+          "changes": 253,
+          "previous_filename": null
+        }
+      ],
+      "branch": "feat/pos-v2-native-offer-domain-20261022",
+      "disposition": "REVISAR_Y_EXTRAER_SELECTIVAMENTE; NO_MERGE_AUTOMATICO"
+    },
+    {
+      "repository_full_name": "vento-group-sas/vento-pulso",
+      "base": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "head": "feature/pulso-native-pos-domain-core-20261022",
+      "status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 1,
+      "total_commits": 3,
+      "too_large": null,
+      "base_commit": {
+        "sha": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/69e1656c91918c55ff2000ebc6e6ff74b3574942"
+      },
+      "merge_base_commit": {
+        "sha": "f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/f48c03ebba09439b2a36653b8624bd9c6d4b1db5"
+      },
+      "files": [
+        {
+          "filename": "scripts/quality/pulso-consumer-baseline-gate.mjs",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "changes": 2,
+          "previous_filename": null
+        },
+        {
+          "filename": "scripts/quality/pulso-consumer-baseline-gate.test.mjs",
+          "status": "modified",
+          "additions": 15,
+          "deletions": 1,
+          "changes": 16,
+          "previous_filename": null
+        },
+        {
+          "filename": "src/modules/pos/lib/native-sale-money.mjs",
+          "status": "added",
+          "additions": 40,
+          "deletions": 0,
+          "changes": 40,
+          "previous_filename": null
+        }
+      ],
+      "branch": "feature/pulso-native-pos-domain-core-20261022",
+      "disposition": "REVISAR_Y_EXTRAER_SELECTIVAMENTE; NO_MERGE_AUTOMATICO"
+    },
+    {
+      "repository_full_name": "vento-group-sas/vento-pulso",
+      "base": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "head": "feature/pulso-native-pos-retire-import-20261022",
+      "status": "diverged",
+      "ahead_by": 5,
+      "behind_by": 1,
+      "total_commits": 5,
+      "too_large": null,
+      "base_commit": {
+        "sha": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/69e1656c91918c55ff2000ebc6e6ff74b3574942"
+      },
+      "merge_base_commit": {
+        "sha": "f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/f48c03ebba09439b2a36653b8624bd9c6d4b1db5"
+      },
+      "files": [
+        {
+          "filename": "scripts/quality/pulso-consumer-baseline-gate.mjs",
+          "status": "modified",
+          "additions": 17,
+          "deletions": 15,
+          "changes": 32,
+          "previous_filename": null
+        },
+        {
+          "filename": "scripts/quality/pulso-consumer-baseline-gate.test.mjs",
+          "status": "modified",
+          "additions": 26,
+          "deletions": 20,
+          "changes": 46,
+          "previous_filename": null
+        },
+        {
+          "filename": "src/app/sales-imports/page.tsx",
+          "status": "modified",
+          "additions": 25,
+          "deletions": 775,
+          "changes": 800,
+          "previous_filename": null
+        }
+      ],
+      "branch": "feature/pulso-native-pos-retire-import-20261022",
+      "disposition": "REVISAR_Y_EXTRAER_SELECTIVAMENTE; NO_MERGE_AUTOMATICO"
+    },
+    {
+      "repository_full_name": "vento-group-sas/vento-pulso",
+      "base": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "head": "handoff/pc-20261106",
+      "status": "diverged",
+      "ahead_by": 1,
+      "behind_by": 2,
+      "total_commits": 1,
+      "too_large": null,
+      "base_commit": {
+        "sha": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/69e1656c91918c55ff2000ebc6e6ff74b3574942"
+      },
+      "merge_base_commit": {
+        "sha": "998cce8cccee301e759a4b2300e315fb160c1e77",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/998cce8cccee301e759a4b2300e315fb160c1e77",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/998cce8cccee301e759a4b2300e315fb160c1e77"
+      },
+      "files": [
+        {
+          "filename": "src/modules/pos/actions/validate-redemption.action.ts",
+          "status": "modified",
+          "additions": 39,
+          "deletions": 36,
+          "changes": 75,
+          "previous_filename": null
+        },
+        {
+          "filename": "src/modules/pos/api/qr-scanner.api.ts",
+          "status": "modified",
+          "additions": 3,
+          "deletions": 2,
+          "changes": 5,
+          "previous_filename": null
+        },
+        {
+          "filename": "src/modules/pos/api/redemption.api.ts",
+          "status": "modified",
+          "additions": 61,
+          "deletions": 99,
+          "changes": 160,
+          "previous_filename": null
+        },
+        {
+          "filename": "src/modules/pos/components/qr-scanner.tsx",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 0,
+          "changes": 5,
+          "previous_filename": null
+        }
+      ],
+      "branch": "handoff/pc-20261106",
+      "disposition": "REVISAR_Y_EXTRAER_SELECTIVAMENTE; NO_MERGE_AUTOMATICO"
+    },
+    {
+      "repository_full_name": "vento-group-sas/vento-pulso",
+      "base": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+      "head": "shell-ci-018-global",
+      "status": "diverged",
+      "ahead_by": 6,
+      "behind_by": 1,
+      "total_commits": 6,
+      "too_large": null,
+      "base_commit": {
+        "sha": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/69e1656c91918c55ff2000ebc6e6ff74b3574942",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/69e1656c91918c55ff2000ebc6e6ff74b3574942"
+      },
+      "merge_base_commit": {
+        "sha": "f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "url": "https://api.github.com/repos/vento-group-sas/vento-pulso/commits/f48c03ebba09439b2a36653b8624bd9c6d4b1db5",
+        "html_url": "https://github.com/vento-group-sas/vento-pulso/commit/f48c03ebba09439b2a36653b8624bd9c6d4b1db5"
+      },
+      "files": [
+        {
+          "filename": "scripts/quality/pulso-consumer-baseline-gate.mjs",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "changes": 2,
+          "previous_filename": null
+        },
+        {
+          "filename": "scripts/quality/pulso-consumer-baseline-gate.test.mjs",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "changes": 2,
+          "previous_filename": null
+        }
+      ],
+      "branch": "shell-ci-018-global",
+      "disposition": "REVISAR_Y_EXTRAER_SELECTIVAMENTE; NO_MERGE_AUTOMATICO"
+    }
+  ]
+}

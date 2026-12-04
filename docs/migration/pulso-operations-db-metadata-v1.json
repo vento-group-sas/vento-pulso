@@ -1,0 +1,4187 @@
+{
+  "source": "vento-os-dev",
+  "method": "SELECT only metadata, columns, constraints, policy expressions, triggers, indexes, table ACL and view options. Not business data; not migration; not full role/column ACL audit.",
+  "objects": [
+    {
+      "name": "payments.transactions",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "provider_reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount_minor",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "raw_request",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "raw_response",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "rejected_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "transactions_amount_minor_check",
+          "type": "c",
+          "definition": "CHECK ((amount_minor >= 0))"
+        },
+        {
+          "name": "transactions_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "transactions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "transactions_provider_idempotency_key_key",
+          "type": "u",
+          "definition": "UNIQUE (provider, idempotency_key)"
+        },
+        {
+          "name": "transactions_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "transactions_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'requires_action'::text, 'approved'::text, 'rejected'::text, 'cancelled'::text, 'refunded'::text, 'error'::text])))"
+        },
+        {
+          "name": "transactions_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "payments_transactions_select_self",
+          "check": null,
+          "using": "(auth.uid() = user_id)",
+          "command": "r"
+        },
+        {
+          "name": "payments_transactions_select_staff",
+          "check": null,
+          "using": "(is_employee() AND (site_id IS NOT NULL) AND can_access_site(site_id))",
+          "command": "r"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "trg_payments_transactions_updated_at",
+          "function": "update_updated_at()",
+          "definition": "CREATE TRIGGER trg_payments_transactions_updated_at BEFORE UPDATE ON payments.transactions FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX transactions_pkey ON payments.transactions USING btree (id)",
+        "CREATE UNIQUE INDEX transactions_provider_idempotency_key_key ON payments.transactions USING btree (provider, idempotency_key)",
+        "CREATE UNIQUE INDEX payments_transactions_provider_reference_unique ON payments.transactions USING btree (provider, provider_reference) WHERE (provider_reference IS NOT NULL)",
+        "CREATE INDEX payments_transactions_user_created_idx ON payments.transactions USING btree (user_id, created_at DESC)",
+        "CREATE INDEX payments_transactions_order_created_idx ON payments.transactions USING btree (order_id, created_at DESC)"
+      ]
+    },
+    {
+      "name": "pos.pos_cash_movements",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "shift_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_cash_movements_created_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (created_by) REFERENCES employees(id)"
+        },
+        {
+          "name": "pos_cash_movements_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id)"
+        },
+        {
+          "name": "pos_cash_movements_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_cash_movements_shift_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (shift_id) REFERENCES pos.pos_cash_shifts(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_cash_movements_shift_access",
+          "check": "(EXISTS ( SELECT 1\n   FROM pos.pos_cash_shifts s\n  WHERE ((s.id = pos_cash_movements.shift_id) AND has_permission('pulso.pos.main'::text, s.site_id))))",
+          "using": "(EXISTS ( SELECT 1\n   FROM pos.pos_cash_shifts s\n  WHERE ((s.id = pos_cash_movements.shift_id) AND has_permission('pulso.pos.main'::text, s.site_id))))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_cash_movements_pkey ON pos.pos_cash_movements USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_cash_shifts",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "employee_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "opening_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "expected_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "counted_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "difference",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_cash_shifts_employee_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (employee_id) REFERENCES employees(id)"
+        },
+        {
+          "name": "pos_cash_shifts_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_cash_shifts_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_cash_shifts_site_access",
+          "check": "has_permission('pulso.pos.main'::text, site_id)",
+          "using": "has_permission('pulso.pos.main'::text, site_id)",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_cash_shifts_pkey ON pos.pos_cash_shifts USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_modifier_options",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "modifier_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "price_adjustment",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_default",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_modifier_options_modifier_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (modifier_id) REFERENCES pos.pos_modifiers(id)"
+        },
+        {
+          "name": "pos_modifier_options_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_modifier_options_select_parent_access",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM pos.pos_modifiers m\n  WHERE ((m.id = pos_modifier_options.modifier_id) AND (((m.site_id IS NULL) AND is_employee()) OR has_permission('pulso.pos.main'::text, m.site_id)))))",
+          "command": "r"
+        },
+        {
+          "name": "pos_modifier_options_write_parent_site",
+          "check": "(EXISTS ( SELECT 1\n   FROM pos.pos_modifiers m\n  WHERE ((m.id = pos_modifier_options.modifier_id) AND (m.site_id IS NOT NULL) AND has_permission('pulso.pos.main'::text, m.site_id))))",
+          "using": "(EXISTS ( SELECT 1\n   FROM pos.pos_modifiers m\n  WHERE ((m.id = pos_modifier_options.modifier_id) AND (m.site_id IS NOT NULL) AND has_permission('pulso.pos.main'::text, m.site_id))))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_modifier_options_pkey ON pos.pos_modifier_options USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_modifiers",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_required",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "min_selections",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "max_selections",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_modifiers_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_modifiers_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_modifiers_select_site_or_global",
+          "check": null,
+          "using": "(((site_id IS NULL) AND is_employee()) OR has_permission('pulso.pos.main'::text, site_id))",
+          "command": "r"
+        },
+        {
+          "name": "pos_modifiers_write_site",
+          "check": "((site_id IS NOT NULL) AND has_permission('pulso.pos.main'::text, site_id))",
+          "using": "((site_id IS NOT NULL) AND has_permission('pulso.pos.main'::text, site_id))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_modifiers_pkey ON pos.pos_modifiers USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_order_item_modifiers",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "modifier_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "modifier_option_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "price_adjustment",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_order_item_modifiers_modifier_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (modifier_id) REFERENCES pos.pos_modifiers(id)"
+        },
+        {
+          "name": "pos_order_item_modifiers_modifier_option_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (modifier_option_id) REFERENCES pos.pos_modifier_options(id)"
+        },
+        {
+          "name": "pos_order_item_modifiers_order_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_item_id) REFERENCES order_items(id)"
+        },
+        {
+          "name": "pos_order_item_modifiers_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_order_item_modifiers_order_access",
+          "check": "(EXISTS ( SELECT 1\n   FROM (order_items oi\n     JOIN orders o ON ((o.id = oi.order_id)))\n  WHERE ((oi.id = pos_order_item_modifiers.order_item_id) AND has_permission('pulso.pos.main'::text, o.site_id))))",
+          "using": "(EXISTS ( SELECT 1\n   FROM (order_items oi\n     JOIN orders o ON ((o.id = oi.order_id)))\n  WHERE ((oi.id = pos_order_item_modifiers.order_item_id) AND has_permission('pulso.pos.main'::text, o.site_id))))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_order_item_modifiers_pkey ON pos.pos_order_item_modifiers USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_payments",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "shift_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "tip_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "processed_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_payments_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id)"
+        },
+        {
+          "name": "pos_payments_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_payments_processed_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (processed_by) REFERENCES employees(id)"
+        },
+        {
+          "name": "pos_payments_session_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (session_id) REFERENCES pos.pos_sessions(id)"
+        },
+        {
+          "name": "pos_payments_shift_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (shift_id) REFERENCES pos.pos_cash_shifts(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_payments_select_pos_permission",
+          "check": null,
+          "using": "((EXISTS ( SELECT 1\n   FROM pos.pos_sessions session\n  WHERE ((session.id = pos_payments.session_id) AND has_permission('pulso.pos.main'::text, session.site_id)))) OR (EXISTS ( SELECT 1\n   FROM orders orders\n  WHERE ((orders.id = pos_payments.order_id) AND has_permission('pulso.pos.main'::text, orders.site_id)))) OR (EXISTS ( SELECT 1\n   FROM pos.pos_cash_shifts shift\n  WHERE ((shift.id = pos_payments.shift_id) AND has_permission('pulso.pos.main'::text, shift.site_id)))))",
+          "command": "r"
+        },
+        {
+          "name": "pos_payments_write_pos_permission",
+          "check": "((EXISTS ( SELECT 1\n   FROM pos.pos_sessions session\n  WHERE ((session.id = pos_payments.session_id) AND has_permission('pulso.pos.main'::text, session.site_id)))) OR (EXISTS ( SELECT 1\n   FROM orders orders\n  WHERE ((orders.id = pos_payments.order_id) AND has_permission('pulso.pos.main'::text, orders.site_id)))) OR (EXISTS ( SELECT 1\n   FROM pos.pos_cash_shifts shift\n  WHERE ((shift.id = pos_payments.shift_id) AND has_permission('pulso.pos.main'::text, shift.site_id)))))",
+          "using": "((EXISTS ( SELECT 1\n   FROM pos.pos_sessions session\n  WHERE ((session.id = pos_payments.session_id) AND has_permission('pulso.pos.main'::text, session.site_id)))) OR (EXISTS ( SELECT 1\n   FROM orders orders\n  WHERE ((orders.id = pos_payments.order_id) AND has_permission('pulso.pos.main'::text, orders.site_id)))) OR (EXISTS ( SELECT 1\n   FROM pos.pos_cash_shifts shift\n  WHERE ((shift.id = pos_payments.shift_id) AND has_permission('pulso.pos.main'::text, shift.site_id)))))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_payments_pkey ON pos.pos_payments USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_product_modifiers",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "modifier_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_product_modifiers_modifier_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (modifier_id) REFERENCES pos.pos_modifiers(id)"
+        },
+        {
+          "name": "pos_product_modifiers_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_product_modifiers_product_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (product_id) REFERENCES products(id)"
+        },
+        {
+          "name": "pos_product_modifiers_product_id_modifier_id_key",
+          "type": "u",
+          "definition": "UNIQUE (product_id, modifier_id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_product_modifiers_parent_access",
+          "check": "(EXISTS ( SELECT 1\n   FROM pos.pos_modifiers m\n  WHERE ((m.id = pos_product_modifiers.modifier_id) AND (((m.site_id IS NULL) AND is_employee()) OR has_permission('pulso.pos.main'::text, m.site_id)))))",
+          "using": "(EXISTS ( SELECT 1\n   FROM pos.pos_modifiers m\n  WHERE ((m.id = pos_product_modifiers.modifier_id) AND (((m.site_id IS NULL) AND is_employee()) OR has_permission('pulso.pos.main'::text, m.site_id)))))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_product_modifiers_pkey ON pos.pos_product_modifiers USING btree (id)",
+        "CREATE UNIQUE INDEX pos_product_modifiers_product_id_modifier_id_key ON pos.pos_product_modifiers USING btree (product_id, modifier_id)"
+      ]
+    },
+    {
+      "name": "pos.pos_session_orders",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "seat_number",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "course",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "course_status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "fired_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_session_orders_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id)"
+        },
+        {
+          "name": "pos_session_orders_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_session_orders_session_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (session_id) REFERENCES pos.pos_sessions(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_session_orders_select_pos_permission",
+          "check": null,
+          "using": "((EXISTS ( SELECT 1\n   FROM pos.pos_sessions session\n  WHERE ((session.id = pos_session_orders.session_id) AND has_permission('pulso.pos.main'::text, session.site_id)))) OR (EXISTS ( SELECT 1\n   FROM orders orders\n  WHERE ((orders.id = pos_session_orders.order_id) AND has_permission('pulso.pos.main'::text, orders.site_id)))))",
+          "command": "r"
+        },
+        {
+          "name": "pos_session_orders_write_pos_permission",
+          "check": "((EXISTS ( SELECT 1\n   FROM pos.pos_sessions session\n  WHERE ((session.id = pos_session_orders.session_id) AND has_permission('pulso.pos.main'::text, session.site_id)))) OR (EXISTS ( SELECT 1\n   FROM orders orders\n  WHERE ((orders.id = pos_session_orders.order_id) AND has_permission('pulso.pos.main'::text, orders.site_id)))))",
+          "using": "((EXISTS ( SELECT 1\n   FROM pos.pos_sessions session\n  WHERE ((session.id = pos_session_orders.session_id) AND has_permission('pulso.pos.main'::text, session.site_id)))) OR (EXISTS ( SELECT 1\n   FROM orders orders\n  WHERE ((orders.id = pos_session_orders.order_id) AND has_permission('pulso.pos.main'::text, orders.site_id)))))",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_session_orders_pkey ON pos.pos_session_orders USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_sessions",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "table_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "server_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "pax",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_sessions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_sessions_server_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (server_id) REFERENCES employees(id)"
+        },
+        {
+          "name": "pos_sessions_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        },
+        {
+          "name": "pos_sessions_table_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (table_id) REFERENCES pos.pos_tables(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_sessions_select_pos_permission",
+          "check": null,
+          "using": "has_permission('pulso.pos.main'::text, site_id)",
+          "command": "r"
+        },
+        {
+          "name": "pos_sessions_write_pos_permission",
+          "check": "has_permission('pulso.pos.main'::text, site_id)",
+          "using": "has_permission('pulso.pos.main'::text, site_id)",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_sessions_pkey ON pos.pos_sessions USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_table_call_devices",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "table_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "device_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "device_vendor",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "device_model",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "device_code",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_table_call_devices_device_type_check",
+          "type": "c",
+          "definition": "CHECK ((device_type = ANY (ARRAY['rf_button'::text, 'qr'::text, 'manual'::text, 'gateway_virtual'::text])))"
+        },
+        {
+          "name": "pos_table_call_devices_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_table_call_devices_site_id_device_code_key",
+          "type": "u",
+          "definition": "UNIQUE (site_id, device_code)"
+        },
+        {
+          "name": "pos_table_call_devices_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pos_table_call_devices_table_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (table_id) REFERENCES pos.pos_tables(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_table_call_devices_select_site_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        },
+        {
+          "name": "pos_table_call_devices_write_site_staff",
+          "check": "(is_employee() AND can_access_site(site_id))",
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "*"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "trg_pos_table_call_devices_updated_at",
+          "function": "update_updated_at()",
+          "definition": "CREATE TRIGGER trg_pos_table_call_devices_updated_at BEFORE UPDATE ON pos.pos_table_call_devices FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_table_call_devices_pkey ON pos.pos_table_call_devices USING btree (id)",
+        "CREATE UNIQUE INDEX pos_table_call_devices_site_id_device_code_key ON pos.pos_table_call_devices USING btree (site_id, device_code)",
+        "CREATE INDEX pos_table_call_devices_table_idx ON pos.pos_table_call_devices USING btree (table_id)",
+        "CREATE INDEX pos_table_call_devices_site_active_idx ON pos.pos_table_call_devices USING btree (site_id, is_active)"
+      ]
+    },
+    {
+      "name": "pos.pos_table_service_calls",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "zone_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "table_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "device_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "source_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "request_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "priority",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "assigned_to",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "acknowledged_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_table_service_calls_assigned_to_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (assigned_to) REFERENCES employees(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "pos_table_service_calls_created_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (created_by) REFERENCES employees(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "pos_table_service_calls_device_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (device_id) REFERENCES pos.pos_table_call_devices(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "pos_table_service_calls_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_table_service_calls_priority_check",
+          "type": "c",
+          "definition": "CHECK ((priority = ANY (ARRAY['normal'::text, 'high'::text, 'critical'::text])))"
+        },
+        {
+          "name": "pos_table_service_calls_request_type_check",
+          "type": "c",
+          "definition": "CHECK ((request_type = ANY (ARRAY['attention'::text, 'bill'::text, 'order'::text, 'cancel'::text, 'urgent'::text])))"
+        },
+        {
+          "name": "pos_table_service_calls_session_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (session_id) REFERENCES pos.pos_sessions(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "pos_table_service_calls_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pos_table_service_calls_source_type_check",
+          "type": "c",
+          "definition": "CHECK ((source_type = ANY (ARRAY['button'::text, 'qr'::text, 'manual'::text, 'system'::text])))"
+        },
+        {
+          "name": "pos_table_service_calls_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'acknowledged'::text, 'resolved'::text, 'cancelled'::text])))"
+        },
+        {
+          "name": "pos_table_service_calls_table_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (table_id) REFERENCES pos.pos_tables(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "pos_table_service_calls_terminal_timestamps_chk",
+          "type": "c",
+          "definition": "CHECK (((NOT ((status = 'resolved'::text) AND (resolved_at IS NULL))) AND (NOT ((status = 'cancelled'::text) AND (cancelled_at IS NULL)))))"
+        },
+        {
+          "name": "pos_table_service_calls_zone_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (zone_id) REFERENCES pos.pos_zones(id) ON DELETE SET NULL"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_table_service_calls_insert_site_staff",
+          "check": "(is_employee() AND can_access_site(site_id) AND ((created_by IS NULL) OR (created_by = auth.uid())))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "pos_table_service_calls_select_site_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        },
+        {
+          "name": "pos_table_service_calls_update_site_staff",
+          "check": "(is_employee() AND can_access_site(site_id))",
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "w"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "trg_pos_table_service_calls_updated_at",
+          "function": "update_updated_at()",
+          "definition": "CREATE TRIGGER trg_pos_table_service_calls_updated_at BEFORE UPDATE ON pos.pos_table_service_calls FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_table_service_calls_pkey ON pos.pos_table_service_calls USING btree (id)",
+        "CREATE INDEX pos_table_service_calls_site_status_created_idx ON pos.pos_table_service_calls USING btree (site_id, status, created_at DESC)",
+        "CREATE INDEX pos_table_service_calls_table_status_created_idx ON pos.pos_table_service_calls USING btree (table_id, status, created_at DESC)",
+        "CREATE INDEX pos_table_service_calls_zone_status_created_idx ON pos.pos_table_service_calls USING btree (zone_id, status, created_at DESC)",
+        "CREATE INDEX pos_table_service_calls_session_idx ON pos.pos_table_service_calls USING btree (session_id)"
+      ]
+    },
+    {
+      "name": "pos.pos_tables",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "zone_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "table_number",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "shape",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "position_x",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "position_y",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "rotation",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "width",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "height",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_tables_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_tables_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        },
+        {
+          "name": "pos_tables_zone_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (zone_id) REFERENCES pos.pos_zones(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_tables_site_access",
+          "check": "has_permission('pulso.pos.main'::text, site_id)",
+          "using": "has_permission('pulso.pos.main'::text, site_id)",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_tables_pkey ON pos.pos_tables USING btree (id)"
+      ]
+    },
+    {
+      "name": "pos.pos_zones",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pos_zones_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "pos_zones_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pos_zones_site_access",
+          "check": "has_permission('pulso.pos.main'::text, site_id)",
+          "using": "has_permission('pulso.pos.main'::text, site_id)",
+          "command": "*"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX pos_zones_pkey ON pos.pos_zones USING btree (id)"
+      ]
+    },
+    {
+      "name": "public.order_billing_requests",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "client_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "legal_name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "document_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "document_number",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "verification_digit",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "billing_email",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "provider_reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "invoice_number",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "cufe",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "pdf_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "xml_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "error_message",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_billing_requests_client_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (client_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "order_billing_requests_document_number_required",
+          "type": "c",
+          "definition": "CHECK ((length(TRIM(BOTH FROM document_number)) > 0))"
+        },
+        {
+          "name": "order_billing_requests_document_type_required",
+          "type": "c",
+          "definition": "CHECK ((length(TRIM(BOTH FROM document_type)) > 0))"
+        },
+        {
+          "name": "order_billing_requests_email_required",
+          "type": "c",
+          "definition": "CHECK ((length(TRIM(BOTH FROM billing_email)) > 0))"
+        },
+        {
+          "name": "order_billing_requests_legal_name_required",
+          "type": "c",
+          "definition": "CHECK ((length(TRIM(BOTH FROM legal_name)) > 0))"
+        },
+        {
+          "name": "order_billing_requests_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_billing_requests_order_id_key",
+          "type": "u",
+          "definition": "UNIQUE (order_id)"
+        },
+        {
+          "name": "order_billing_requests_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_billing_requests_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "order_billing_requests_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['requested'::text, 'ready_to_issue'::text, 'submitted'::text, 'issued'::text, 'failed'::text, 'cancelled'::text])))"
+        },
+        {
+          "name": "order_billing_requests_verification_digit_length",
+          "type": "c",
+          "definition": "CHECK (((verification_digit IS NULL) OR (length(TRIM(BOTH FROM verification_digit)) <= 2)))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_billing_requests_select_client",
+          "check": null,
+          "using": "(client_id = auth.uid())",
+          "command": "r"
+        },
+        {
+          "name": "order_billing_requests_select_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "trg_order_billing_requests_updated_at",
+          "function": "update_updated_at()",
+          "definition": "CREATE TRIGGER trg_order_billing_requests_updated_at BEFORE UPDATE ON public.order_billing_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_billing_requests_pkey ON public.order_billing_requests USING btree (id)",
+        "CREATE UNIQUE INDEX order_billing_requests_order_id_key ON public.order_billing_requests USING btree (order_id)",
+        "CREATE INDEX order_billing_requests_site_status_idx ON public.order_billing_requests USING btree (site_id, status, requested_at DESC)",
+        "CREATE INDEX order_billing_requests_client_idx ON public.order_billing_requests USING btree (client_id, requested_at DESC)"
+      ]
+    },
+    {
+      "name": "public.order_conversations",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "client_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "last_message_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "last_client_read_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "last_staff_read_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "archived_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_conversations_archived_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (archived_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "order_conversations_archived_by_requires_archived_at",
+          "type": "c",
+          "definition": "CHECK (((archived_at IS NOT NULL) OR (archived_by IS NULL)))"
+        },
+        {
+          "name": "order_conversations_client_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (client_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_conversations_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_conversations_order_id_key",
+          "type": "u",
+          "definition": "UNIQUE (order_id)"
+        },
+        {
+          "name": "order_conversations_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_conversations_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_conversations_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['open'::text, 'waiting_staff'::text, 'waiting_client'::text, 'closed'::text])))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_conversations_select_client",
+          "check": null,
+          "using": "(client_id = auth.uid())",
+          "command": "r"
+        },
+        {
+          "name": "order_conversations_select_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "trg_order_conversations_updated_at",
+          "function": "update_updated_at()",
+          "definition": "CREATE TRIGGER trg_order_conversations_updated_at BEFORE UPDATE ON public.order_conversations FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_conversations_pkey ON public.order_conversations USING btree (id)",
+        "CREATE UNIQUE INDEX order_conversations_order_id_key ON public.order_conversations USING btree (order_id)",
+        "CREATE INDEX order_conversations_site_last_message_idx ON public.order_conversations USING btree (site_id, COALESCE(last_message_at, created_at) DESC)",
+        "CREATE INDEX order_conversations_client_last_message_idx ON public.order_conversations USING btree (client_id, COALESCE(last_message_at, created_at) DESC)",
+        "CREATE INDEX order_conversations_site_active_idx ON public.order_conversations USING btree (site_id, COALESCE(last_message_at, created_at) DESC) WHERE (archived_at IS NULL)",
+        "CREATE INDEX order_conversations_site_archived_idx ON public.order_conversations USING btree (site_id, archived_at DESC) WHERE (archived_at IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "public.order_delivery_sessions",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "confirmation_pin_hash",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "max_attempts",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "confirmed_by",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "issue_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "issue_notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "access_token_hash",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "picked_up_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_delivery_sessions_attempt_count_check",
+          "type": "c",
+          "definition": "CHECK ((attempt_count >= 0))"
+        },
+        {
+          "name": "order_delivery_sessions_max_attempts_check",
+          "type": "c",
+          "definition": "CHECK (((max_attempts >= 1) AND (max_attempts <= 20)))"
+        },
+        {
+          "name": "order_delivery_sessions_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_delivery_sessions_order_id_key",
+          "type": "u",
+          "definition": "UNIQUE (order_id)"
+        },
+        {
+          "name": "order_delivery_sessions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_delivery_sessions_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        },
+        {
+          "name": "order_delivery_sessions_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'in_transit'::text, 'confirmed'::text, 'issue'::text, 'expired'::text, 'cancelled'::text])))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_delivery_sessions_select_client",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_delivery_sessions.order_id) AND (o.client_id = auth.uid()))))",
+          "command": "r"
+        },
+        {
+          "name": "order_delivery_sessions_select_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_delivery_sessions_pkey ON public.order_delivery_sessions USING btree (id)",
+        "CREATE UNIQUE INDEX order_delivery_sessions_order_id_key ON public.order_delivery_sessions USING btree (order_id)",
+        "CREATE INDEX order_delivery_sessions_site_status_idx ON public.order_delivery_sessions USING btree (site_id, status)",
+        "CREATE INDEX order_delivery_sessions_expires_idx ON public.order_delivery_sessions USING btree (expires_at) WHERE (status = ANY (ARRAY['pending'::text, 'in_transit'::text]))",
+        "CREATE UNIQUE INDEX order_delivery_sessions_access_token_hash_key ON public.order_delivery_sessions USING btree (access_token_hash) WHERE (access_token_hash IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "public.order_gift_details",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": false,
+      "auth_update": false,
+      "auth_delete": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "purchaser_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "saved_recipient_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "saved_address_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "buyer_name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "buyer_phone",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "recipient_name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "recipient_phone",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "recipient_relationship",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "is_surprise",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "contact_policy",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "fallback_contact_policy",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "card_requested",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "card_message",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "card_to",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "card_from",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "card_status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "hide_prices",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "card_prepared_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "card_included_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "price_free_packaging_confirmed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "card_prepared_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "card_included_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "price_free_packaging_confirmed_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_gift_details_card_from_check",
+          "type": "c",
+          "definition": "CHECK (((card_from IS NULL) OR (char_length(card_from) <= 80)))"
+        },
+        {
+          "name": "order_gift_details_card_included_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (card_included_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "order_gift_details_card_message_check",
+          "type": "c",
+          "definition": "CHECK (((card_message IS NULL) OR (char_length(card_message) <= 300)))"
+        },
+        {
+          "name": "order_gift_details_card_prepared_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (card_prepared_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "order_gift_details_card_status_check",
+          "type": "c",
+          "definition": "CHECK ((card_status = ANY (ARRAY['not_requested'::text, 'pending'::text, 'prepared'::text, 'included'::text])))"
+        },
+        {
+          "name": "order_gift_details_card_to_check",
+          "type": "c",
+          "definition": "CHECK (((card_to IS NULL) OR (char_length(card_to) <= 80)))"
+        },
+        {
+          "name": "order_gift_details_contact_policy_check",
+          "type": "c",
+          "definition": "CHECK ((contact_policy = ANY (ARRAY['buyer_first'::text, 'recipient_allowed'::text])))"
+        },
+        {
+          "name": "order_gift_details_fallback_contact_policy_check",
+          "type": "c",
+          "definition": "CHECK ((fallback_contact_policy = ANY (ARRAY['recipient_allowed'::text, 'buyer_only'::text])))"
+        },
+        {
+          "name": "order_gift_details_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_gift_details_order_id_key",
+          "type": "u",
+          "definition": "UNIQUE (order_id)"
+        },
+        {
+          "name": "order_gift_details_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_gift_details_price_free_packaging_confirmed_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (price_free_packaging_confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "order_gift_details_purchaser_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (purchaser_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "order_gift_details_saved_address_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (saved_address_id) REFERENCES pass.delivery_addresses(id) ON DELETE SET NULL"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Clients can view their own gift details",
+          "check": null,
+          "using": "(( SELECT auth.uid() AS uid) = purchaser_id)",
+          "command": "r"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_gift_details_pkey ON public.order_gift_details USING btree (id)",
+        "CREATE UNIQUE INDEX order_gift_details_order_id_key ON public.order_gift_details USING btree (order_id)",
+        "CREATE INDEX order_gift_details_purchaser_id_idx ON public.order_gift_details USING btree (purchaser_id)"
+      ]
+    },
+    {
+      "name": "public.order_item_options",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "option_group_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "option_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "group_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "group_name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "option_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "option_name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "quantity",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "price_delta_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "total_delta_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_item_options_group_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(group_name)) > 0))"
+        },
+        {
+          "name": "order_item_options_metadata_object",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "order_item_options_option_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_group_id) REFERENCES pass.catalog_item_option_groups(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "name": "order_item_options_option_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (option_id) REFERENCES pass.catalog_item_options(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "name": "order_item_options_option_name_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(option_name)) > 0))"
+        },
+        {
+          "name": "order_item_options_order_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "name": "order_item_options_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_item_options_price_delta_check",
+          "type": "c",
+          "definition": "CHECK ((price_delta_amount >= (0)::numeric))"
+        },
+        {
+          "name": "order_item_options_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity > (0)::numeric))"
+        },
+        {
+          "name": "order_item_options_total_delta_check",
+          "type": "c",
+          "definition": "CHECK ((total_delta_amount >= (0)::numeric))"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_item_options_delete_owner",
+          "check": null,
+          "using": "(is_owner() OR is_global_manager())",
+          "command": "d"
+        },
+        {
+          "name": "order_item_options_insert_client",
+          "check": "(EXISTS ( SELECT 1\n   FROM (order_items item\n     JOIN orders order_header ON ((order_header.id = item.order_id)))\n  WHERE ((item.id = order_item_options.order_item_id) AND (order_header.client_id = auth.uid()))))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_item_options_insert_staff",
+          "check": "(EXISTS ( SELECT 1\n   FROM (order_items item\n     JOIN orders order_header ON ((order_header.id = item.order_id)))\n  WHERE ((item.id = order_item_options.order_item_id) AND is_employee() AND can_access_site(order_header.site_id))))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_item_options_select_client",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM (order_items item\n     JOIN orders order_header ON ((order_header.id = item.order_id)))\n  WHERE ((item.id = order_item_options.order_item_id) AND (order_header.client_id = auth.uid()))))",
+          "command": "r"
+        },
+        {
+          "name": "order_item_options_select_staff",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM (order_items item\n     JOIN orders order_header ON ((order_header.id = item.order_id)))\n  WHERE ((item.id = order_item_options.order_item_id) AND is_employee() AND can_access_site(order_header.site_id))))",
+          "command": "r"
+        },
+        {
+          "name": "order_item_options_update_staff",
+          "check": "(EXISTS ( SELECT 1\n   FROM (order_items item\n     JOIN orders order_header ON ((order_header.id = item.order_id)))\n  WHERE ((item.id = order_item_options.order_item_id) AND is_employee() AND can_access_site(order_header.site_id))))",
+          "using": "(EXISTS ( SELECT 1\n   FROM (order_items item\n     JOIN orders order_header ON ((order_header.id = item.order_id)))\n  WHERE ((item.id = order_item_options.order_item_id) AND is_employee() AND can_access_site(order_header.site_id))))",
+          "command": "w"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "order_item_options_set_updated_at",
+          "function": "_set_updated_at()",
+          "definition": "CREATE TRIGGER order_item_options_set_updated_at BEFORE UPDATE ON public.order_item_options FOR EACH ROW EXECUTE FUNCTION _set_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_item_options_pkey ON public.order_item_options USING btree (id)",
+        "CREATE INDEX order_item_options_order_item_idx ON public.order_item_options USING btree (order_item_id)",
+        "CREATE INDEX order_item_options_option_group_idx ON public.order_item_options USING btree (option_group_id) WHERE (option_group_id IS NOT NULL)",
+        "CREATE INDEX order_item_options_option_idx ON public.order_item_options USING btree (option_id) WHERE (option_id IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "public.order_items",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "quantity",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "seat_number",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "course",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "allergy_alert",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "is_comped",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "comp_reason",
+          "type": "text",
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_items_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id)"
+        },
+        {
+          "name": "order_items_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_items_product_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (product_id) REFERENCES products(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_items_delete_owner",
+          "check": null,
+          "using": "(is_owner() OR is_global_manager())",
+          "command": "d"
+        },
+        {
+          "name": "order_items_insert_client",
+          "check": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.client_id = auth.uid()))))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_items_insert_staff",
+          "check": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND is_employee() AND can_access_site(o.site_id))))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_items_select_client",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.client_id = auth.uid()))))",
+          "command": "r"
+        },
+        {
+          "name": "order_items_select_staff",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND is_employee() AND can_access_site(o.site_id))))",
+          "command": "r"
+        },
+        {
+          "name": "order_items_update_staff",
+          "check": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND is_employee() AND can_access_site(o.site_id))))",
+          "using": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND is_employee() AND can_access_site(o.site_id))))",
+          "command": "w"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (id)"
+      ]
+    },
+    {
+      "name": "public.order_messages",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "conversation_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "author_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "author_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_messages_author_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (author_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_messages_author_type_check",
+          "type": "c",
+          "definition": "CHECK ((author_type = ANY (ARRAY['client'::text, 'staff'::text, 'system'::text])))"
+        },
+        {
+          "name": "order_messages_body_not_blank",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(body)) > 0))"
+        },
+        {
+          "name": "order_messages_conversation_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (conversation_id) REFERENCES order_conversations(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_messages_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_messages_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_messages_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_messages_insert_client",
+          "check": "((author_id = auth.uid()) AND (author_type = 'client'::text) AND (EXISTS ( SELECT 1\n   FROM order_conversations c\n  WHERE ((c.id = order_messages.conversation_id) AND (c.order_id = order_messages.order_id) AND (c.site_id = order_messages.site_id) AND (c.client_id = auth.uid())))))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_messages_insert_staff",
+          "check": "((author_id = auth.uid()) AND (author_type = 'staff'::text) AND is_employee() AND can_access_site(site_id))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_messages_select_client",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM order_conversations c\n  WHERE ((c.id = order_messages.conversation_id) AND (c.client_id = auth.uid()))))",
+          "command": "r"
+        },
+        {
+          "name": "order_messages_select_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "trg_order_messages_touch_conversation",
+          "function": "touch_order_conversation_from_message()",
+          "definition": "CREATE TRIGGER trg_order_messages_touch_conversation AFTER INSERT ON public.order_messages FOR EACH ROW EXECUTE FUNCTION touch_order_conversation_from_message()"
+        },
+        {
+          "name": "trg_order_messages_unarchive_conversation",
+          "function": "unarchive_order_conversation_from_client_message()",
+          "definition": "CREATE TRIGGER trg_order_messages_unarchive_conversation AFTER INSERT ON public.order_messages FOR EACH ROW EXECUTE FUNCTION unarchive_order_conversation_from_client_message()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_messages_pkey ON public.order_messages USING btree (id)",
+        "CREATE INDEX order_messages_conversation_created_idx ON public.order_messages USING btree (conversation_id, created_at)",
+        "CREATE INDEX order_messages_site_created_idx ON public.order_messages USING btree (site_id, created_at DESC)"
+      ]
+    },
+    {
+      "name": "public.order_status_events",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "changed_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "actor_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "from_status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "to_status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "from_dispatch_status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "to_dispatch_status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "dispatch_partner",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "dispatch_reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_status_events_actor_type_check",
+          "type": "c",
+          "definition": "CHECK ((actor_type = ANY (ARRAY['staff'::text, 'system'::text, 'client'::text])))"
+        },
+        {
+          "name": "order_status_events_changed_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (changed_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "order_status_events_order_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_status_events_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_status_events_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "order_status_events_insert_staff",
+          "check": "(is_employee() AND can_access_site(site_id) AND has_permission('pulso.pos.main'::text, site_id, NULL::uuid))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "order_status_events_select_client",
+          "check": null,
+          "using": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_status_events.order_id) AND (o.client_id = auth.uid()))))",
+          "command": "r"
+        },
+        {
+          "name": "order_status_events_select_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_status_events_pkey ON public.order_status_events USING btree (id)",
+        "CREATE INDEX idx_order_status_events_order_created ON public.order_status_events USING btree (order_id, created_at DESC)",
+        "CREATE INDEX idx_order_status_events_site_created ON public.order_status_events USING btree (site_id, created_at DESC)"
+      ]
+    },
+    {
+      "name": "public.orders",
+      "kind": "r",
+      "rls": true,
+      "options": null,
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "client_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "order_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "table_number",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "payment_status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "inventory_processed",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "loyalty_processed",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "loyalty_points_awarded",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "guest_info",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "server_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "split_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "discount_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "discount_reason",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "voided_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "voided_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "void_reason",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "fulfillment_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "requested_for",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "contact_phone",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "delivery_address",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "delivery_zone",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "delivery_fee_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "dispatch_status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "dispatch_partner",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "dispatch_reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "ready_for_dispatch_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "on_the_way_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "subtotal_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "payment_provider",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "payment_reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "payment_intent_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "checkout_expires_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "schedule_mode",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "delivery_window_start",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "delivery_window_end",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "prepare_by",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "timezone",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_gift",
+          "type": "boolean",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "orders_client_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (client_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE SET NULL"
+        },
+        {
+          "name": "orders_delivery_address_object_check",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(delivery_address) = 'object'::text))"
+        },
+        {
+          "name": "orders_delivery_fee_amount_nonnegative_check",
+          "type": "c",
+          "definition": "CHECK ((delivery_fee_amount >= (0)::numeric))"
+        },
+        {
+          "name": "orders_delivery_window_check",
+          "type": "c",
+          "definition": "CHECK ((((schedule_mode = 'immediate'::text) AND (delivery_window_start IS NULL) AND (delivery_window_end IS NULL)) OR ((schedule_mode = 'scheduled'::text) AND (delivery_window_start IS NOT NULL) AND (delivery_window_end IS NOT NULL) AND (delivery_window_end > delivery_window_start))))"
+        },
+        {
+          "name": "orders_dispatch_status_check",
+          "type": "c",
+          "definition": "CHECK ((dispatch_status = ANY (ARRAY['not_required'::text, 'pending'::text, 'scheduled'::text, 'assigned'::text, 'on_the_way'::text, 'delivered'::text, 'cancelled'::text])))"
+        },
+        {
+          "name": "orders_fulfillment_type_check",
+          "type": "c",
+          "definition": "CHECK ((fulfillment_type = ANY (ARRAY['on_premise'::text, 'pickup'::text, 'delivery'::text])))"
+        },
+        {
+          "name": "orders_payment_intent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (payment_intent_id) REFERENCES payments.transactions(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "orders_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "orders_schedule_mode_check",
+          "type": "c",
+          "definition": "CHECK ((schedule_mode = ANY (ARRAY['immediate'::text, 'scheduled'::text])))"
+        },
+        {
+          "name": "orders_server_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (server_id) REFERENCES employees(id)"
+        },
+        {
+          "name": "orders_session_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (session_id) REFERENCES pos.pos_sessions(id)"
+        },
+        {
+          "name": "orders_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES sites(id)"
+        },
+        {
+          "name": "orders_voided_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (voided_by) REFERENCES employees(id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "orders_delete_owner",
+          "check": null,
+          "using": "(is_owner() OR is_global_manager())",
+          "command": "d"
+        },
+        {
+          "name": "orders_insert_client",
+          "check": "((client_id = auth.uid()) AND (source = 'vento_pass'::text))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "orders_insert_staff",
+          "check": "(is_employee() AND can_access_site(site_id))",
+          "using": null,
+          "command": "a"
+        },
+        {
+          "name": "orders_select_client",
+          "check": null,
+          "using": "(client_id = auth.uid())",
+          "command": "r"
+        },
+        {
+          "name": "orders_select_staff",
+          "check": null,
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "r"
+        },
+        {
+          "name": "orders_update_staff",
+          "check": "(is_employee() AND can_access_site(site_id))",
+          "using": "(is_employee() AND can_access_site(site_id))",
+          "command": "w"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "orders_sync_delivery_session",
+          "function": "sync_order_delivery_session()",
+          "definition": "CREATE TRIGGER orders_sync_delivery_session AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION sync_order_delivery_session()"
+        },
+        {
+          "name": "trg_orders_sync_billing_request_status",
+          "function": "sync_order_billing_request_status()",
+          "definition": "CREATE TRIGGER trg_orders_sync_billing_request_status AFTER UPDATE OF status, payment_status ON public.orders FOR EACH ROW WHEN (((old.status IS DISTINCT FROM new.status) OR (old.payment_status IS DISTINCT FROM new.payment_status))) EXECUTE FUNCTION sync_order_billing_request_status()"
+        },
+        {
+          "name": "trg_orders_sync_fulfillment_state",
+          "function": "sync_order_fulfillment_state()",
+          "definition": "CREATE TRIGGER trg_orders_sync_fulfillment_state BEFORE INSERT OR UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION sync_order_fulfillment_state()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)",
+        "CREATE INDEX idx_orders_table_status ON public.orders USING btree (table_number, status) WHERE (status <> 'paid'::text)",
+        "CREATE INDEX idx_orders_client_fulfillment_created_at ON public.orders USING btree (client_id, fulfillment_type, created_at DESC)",
+        "CREATE INDEX idx_orders_site_dispatch_status_created_at ON public.orders USING btree (site_id, dispatch_status, created_at DESC) WHERE (fulfillment_type = 'delivery'::text)",
+        "CREATE INDEX idx_orders_client_payment_status_created_at ON public.orders USING btree (client_id, payment_status, created_at DESC)",
+        "CREATE INDEX orders_site_delivery_window_idx ON public.orders USING btree (site_id, delivery_window_start, delivery_window_end) WHERE ((schedule_mode = 'scheduled'::text) AND (cancelled_at IS NULL))"
+      ]
+    },
+    {
+      "name": "public.pos_cash_movements",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "shift_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_cash_shifts",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "employee_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "opening_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "expected_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "counted_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "difference",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_modifier_options",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "modifier_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "price_adjustment",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_default",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_modifiers",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "is_required",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "min_selections",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "max_selections",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_order_item_modifiers",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "modifier_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "modifier_option_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "price_adjustment",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_payments",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "shift_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "tip_amount",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "processed_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_product_modifiers",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "modifier_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_session_orders",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "seat_number",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "course",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "course_status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "fired_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_sessions",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "table_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "server_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "pax",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_table_call_devices",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "table_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "device_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "device_vendor",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "device_model",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "device_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_table_service_calls",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "zone_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "table_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "device_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "source_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "request_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "priority",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "assigned_to",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "acknowledged_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_tables",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "zone_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "table_number",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "shape",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "position_x",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "position_y",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "rotation",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "width",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "height",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    },
+    {
+      "name": "public.pos_zones",
+      "kind": "v",
+      "rls": false,
+      "options": [
+        "security_invoker=true"
+      ],
+      "anon_read": false,
+      "auth_read": true,
+      "auth_insert": true,
+      "auth_update": true,
+      "auth_delete": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "site_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "color",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ],
+      "constraints": [],
+      "policies": [],
+      "triggers": [],
+      "indexes": []
+    }
+  ]
+}

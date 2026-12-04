@@ -1,0 +1,193 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Source inventory and header comments; not full semantic or live SQL comparison.",
+  "files": [
+    {
+      "path": "supabase/migrations/20261119152034_pass_payment_foundation.sql",
+      "blob": "f4ef3e2bc232b6c1e5faa7cb58854047e3104e30",
+      "objects": [
+        "table pass.payment_attempts",
+        "function pass_private.order_deadline_guard",
+        "function pass_private.order_admin_transition",
+        "function pass_private.begin_payment_attempt",
+        "function public.pass_payment_begin",
+        "function pass_private.resolve_payment_attempt",
+        "function public.pass_payment_resolve",
+        "function pass_private.pending_payment_attempts",
+        "function public.pass_payment_pending",
+        "function pass_private.order_admin_detail"
+      ],
+      "notes": [
+        "-- Stage 32A: provider-neutral payment foundation. No external calls or live charging.",
+        "-- Preserve the original payment window on a verified failed attempt. No extension by retries.",
+        "-- Intended caller: authenticated server adapter after independently verifying the customer JWT.",
+        "-- Its request key is stable for retries; attempt.id is the merchant reference.",
+        "-- Called ONLY after a provider response has been authenticated and reconciled.",
+        "-- Never resolve a timeout, an unknown state or an unverified \"failed\" response.",
+        "-- Safe summaries for reconciliation workers; no client grants or card information."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/migrations/20261119155958_pass_wompi_reconciliation.sql",
+      "blob": "4b6b996225d59b412d3488238281f7252ab6842e",
+      "objects": [
+        "table pass.wompi_reconciliation_jobs",
+        "table pass.wompi_return_limits",
+        "function pass_private.wompi_enqueue",
+        "function public.pass_wompi_enqueue",
+        "function pass_private.wompi_claim_jobs",
+        "function public.pass_wompi_claim_jobs",
+        "function pass_private.wompi_finish_job",
+        "function public.pass_wompi_finish_job",
+        "function pass_private.wompi_return_context",
+        "function public.pass_wompi_return_context",
+        "function pass_private.wompi_clear_overdue",
+        "function pass_private.mark_wompi_overdue"
+      ],
+      "notes": [
+        "-- Stage 32B2: durable reconciliation queue for Wompi sandbox, no charges or outbound requests.",
+        "-- Persist the signed webhook hint BEFORE fetching Wompi. Receipt is not proof of payment.",
+        "-- Claim a small bounded batch; worker crash releases lease automatically.",
+        "-- Failed transport or PENDING must never release a payment.",
+        "-- Only the holder of the current lease may acknowledge work. New hints invalidate older leases.",
+        "-- The authenticated app may recover a transaction ID returned by Wompi.",
+        "-- The adapter must verify it by the private API before enqueue/observe.",
+        "-- Existing observations can seed a recovery job without creating a payment.",
+        "-- Overdue is operational attention, NOT a payment discrepancy or rejection.",
+        "-- It must not block a later verified approval."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/migrations/20261119162620_pass_payment_refunds.sql",
+      "blob": "5665ba1f78e9ab8b9b8b962b6cf846d3f781a564",
+      "objects": [
+        "table pass.payment_refunds",
+        "function pass_private.payment_review_guard",
+        "function pass_private.request_refund",
+        "function public.pass_request_refund",
+        "function pass_private.claim_refund",
+        "function public.pass_claim_refund",
+        "function pass_private.resolve_refund",
+        "function public.pass_resolve_refund",
+        "function pass_private.my_refunds",
+        "function public.pass_my_refunds",
+        "function pass_private.refund_targets",
+        "function pass_private.order_admin_detail"
+      ],
+      "notes": [
+        "-- Stage 32C1: full refund requests and verified settlement, sandbox only.",
+        "-- Cancellation of paid orders is only possible through a verified full refund.",
+        "-- One-shot claim: no automatic retry after sending a non-idempotent POST.",
+        "-- Trusted adapter only. Exact reference, original transaction, historical account and amount.",
+        "-- Owner-scoped refund history without merchant transaction IDs.",
+        "-- Eligible transaction targets are restricted to global financial administrators."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/migrations/20261123162516_pass_order_transition_payment_guards_v1.sql",
+      "blob": "256ad6383de09244c2cc45fb6d0b6c7e8f49085d",
+      "objects": [
+        "FUNCTION pass_private.order_admin_transition"
+      ],
+      "notes": [
+        "-- PROPOSAL ONLY; never apply to Vento OS / Anima.",
+        "-- Target Vento Pass DEV (bznakeecwceamngvosec) exclusively.",
+        "-- Preserve all existing order state transitions, revision, payment and audit",
+        "-- semantics. Add fail-closed guards for refunds/reconciliation and a paid",
+        "-- requirement for all preparation/ready/completion operations.",
+        "-- The owner's CLI must turn this into a versioned migration after verification."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/sql/proposals/pass_manual_refund_v1.sql",
+      "blob": "29f53b722f81efc5d0d13c657aabdf8a949f582d",
+      "objects": [
+        "table pass_private.manual_refund_cases",
+        "function pass_private.manual_refund_authorized",
+        "function pass_private.register_manual_refund",
+        "function public.pass_register_manual_refund",
+        "function pass_private.manage_manual_refund",
+        "function public.pass_manage_manual_refund",
+        "FUNCTION pass_private.claim_refund",
+        "FUNCTION pass_private.order_admin_detail",
+        "function pass_private.retired_refund_request",
+        "function public.pass_request_refund"
+      ],
+      "notes": [
+        "-- Manual refunds: register a justified case, reserve a single external execution, record verified human evidence.",
+        "-- No network calls, provider secrets, new roles, or automatic financial dispatch.",
+        "-- Legacy entry only reports the retirement; cannot create a refund without a structured case."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/sql/proposals/pass_manual_void_repeat_guard_v1.sql",
+      "blob": "33f893bec4f3cc9833e346849f72e088bab97b58",
+      "objects": [
+        "FUNCTION pass_private.manage_manual_refund"
+      ],
+      "notes": [
+        "-- Preserve completed void evidence when staff repeats a read-only verification."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/sql/proposals/pass_order_handoff_mode_guards_v1.sql",
+      "blob": "4f8894ea015294b155f1be19ead2cfd80061b953",
+      "objects": [
+        "FUNCTION pass_private.order_admin_transition"
+      ],
+      "notes": [
+        "-- PROPOSAL ONLY. Target: Vento Pass DEV (bznakeecwceamngvosec).",
+        "-- Server-first handoff protections on top of installed payment guards.",
+        "-- A store operator can confirm pickup or on-premise service, with an",
+        "-- audit reason, but cannot claim courier delivery without a verified",
+        "-- dispatch/last-mile subsystem. This is NOT independent recipient proof.",
+        "-- Only the owner creates and applies a versioned migration."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/sql/proposals/pass_order_print_projection_v1.sql",
+      "blob": "a90c4b74f5537eb3adacec339d6f0501339eacd0",
+      "objects": [
+        "function pass_private.order_print_choices",
+        "function pass_private.order_print_projection",
+        "function public.pass_order_print_projection"
+      ],
+      "notes": [
+        "-- DEV proposal. Read-only, purpose-specific printable projections. No fiscal issuance or payment changes."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/sql/proposals/pass_wompi_reconciliation_evidence_v1.sql",
+      "blob": "245cf90ad98bf6a8b67e4f00c2805cfb43d93c2e",
+      "objects": [
+        "FUNCTION pass_private.order_admin_detail"
+      ],
+      "notes": [
+        "-- Read-only evidence within existing scoped order detail. No new grants, payment mutations or closure decisions."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "supabase/sql/proposals/pass_order_admin_instructions_v1.sql",
+      "blob": "8e9b5c060fffdaf31f21f8eca4a00c16205068e5",
+      "objects": [
+        "function pass_private.order_admin_instructions",
+        "function public.pass_order_admin_instructions"
+      ],
+      "notes": [
+        "-- Proposal: apply manually in Pass DEV after approval, not a deployed migration.",
+        "-- Scope: existing order operators only, no direct table grants or fiscal identity."
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    }
+  ]
+}

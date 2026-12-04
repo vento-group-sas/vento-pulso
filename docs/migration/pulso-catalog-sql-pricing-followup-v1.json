@@ -1,0 +1,29 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Exact prosrc vs versioned body, trim/CRLF only. No SQL executed except metadata SELECT. DEV lab UUIDs excluded from evidence.",
+  "functions": [
+    {
+      "name": "mobile_product_quote",
+      "ddl_md5": "61c15d2aa15262763e387d0bf4e85b9e",
+      "exact": [
+        {
+          "path": "supabase/sql/proposals/pass_dev_e2e_customer_isolation_v1.sql",
+          "blob": "7ac4b2da5b611e2140f0aa2e47a59fee2e47cd19"
+        }
+      ],
+      "disposition": "REUSE_QUOTE_SEMANTICS_NOT_DEV_FIXED_IDS_OR_CUSTOMER_GATE"
+    },
+    {
+      "name": "price_cart_unit",
+      "ddl_md5": "e42bc630512f6c5b03d8d9faee90a533",
+      "exact": [
+        {
+          "path": "supabase/migrations/20261118193615_pass_admin_operational_availability.sql",
+          "blob": "16dee7ec535afff13b202af1931839de41f3df82"
+        }
+      ],
+      "disposition": "REUSE_AVAILABILITY_RULES_AND_NESTED_OPTION_PRICING_WITH_LOCAL_SCOPE"
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Segunda búsqueda de nueve cuerpos pendientes; coincidencia textual no prueba DDL completo.",
+  "files": [
+    {
+      "path": "supabase/migrations/20261117024300_pass_site_configuration.sql",
+      "blob": "e2a2c637470fd768b99e2fbd96b7dc6c5bf663ea",
+      "functions": [
+        "public.pass_can_manage_sites"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_admin_read_media_guards_v1.sql",
+      "blob": "0c4136a09e9030bd99a28d1c0f9785e343f4e8ba",
+      "functions": [
+        "pass_private.catalog_manager_read_scope",
+        "pass_private.commercial_upload_allowed",
+        "pass_private.admin_list_customers",
+        "pass_private.get_collection_layout",
+        "pass_private.list_catalog_readiness",
+        "pass_private.list_template_compatibility",
+        "pass_private.preview_cart_price",
+        "pass_private.preview_cart_product"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_campaign_reward_granular_guards_v1.sql",
+      "blob": "d34ff164ca1e95b1ac56fe34a6a0dbf89f6734e3",
+      "functions": [
+        "pass_private.change_personal_benefit_campaign",
+        "pass_private.list_loyalty_rewards",
+        "pass_private.list_personal_benefit_campaigns",
+        "pass_private.list_promotions",
+        "pass_private.save_catalog_reward",
+        "pass_private.save_personal_benefit_campaign",
+        "pass_private.save_promotion"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_catalog_core_granular_guards_v1.sql",
+      "blob": "30b46c33ee0bc49a9f4d52cf36b79787ae6fac9d",
+      "functions": [
+        "pass_private.bulk_catalog_change",
+        "pass_private.duplicate_catalog_item",
+        "pass_private.publish_catalog_product",
+        "pass_private.save_catalog_record",
+        "pass_private.save_collection_layout"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_chat_delivery_granular_guards_v1.sql",
+      "blob": "22d43fef772cbdccd8f0cdd544926691ea3e7928",
+      "functions": [
+        "pass_private.chat_archive",
+        "pass_private.chat_archive_finished",
+        "pass_private.chat_authorized",
+        "pass_private.chat_restore",
+        "pass_private.chat_send",
+        "pass_private.chat_staff_inbox",
+        "pass_private.delivery_admin_dispatch",
+        "pass_private.dispatch_external_delivery",
+        "pass_private.replace_external_delivery_link",
+        "pass_private.resume_external_delivery"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql",
+      "blob": "23505961a5eb716aeb1e2bec3dcfa2fcfbc41e72",
+      "functions": [
+        "pass_private.custom_operational_permissions_v1",
+        "pass_private.operational_permission_can",
+        "pass_private.operational_access_context_v2",
+        "pass_private.chat_authorized",
+        "pass_private.chat_send",
+        "pass_private.chat_archive",
+        "pass_private.chat_restore",
+        "pass_private.chat_archive_finished",
+        "pass_private.chat_staff_inbox"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_customization_granular_guards_v1.sql",
+      "blob": "63c449b5f162be3c7f99a901502199354b0d5127",
+      "functions": [
+        "pass_private.delete_unused_template",
+        "pass_private.save_commercial_component",
+        "pass_private.save_item_component",
+        "pass_private.save_product_customization",
+        "pass_private.save_template",
+        "pass_private.save_template_assignment"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_financial_granular_guards_v1.sql",
+      "blob": "f10dd0af0fd76322cf5e72712a6260783cfe1d8e",
+      "functions": [
+        "pass_private.access_shadow_can",
+        "pass_private.order_admin_detail",
+        "pass_private.refund_targets",
+        "pass_private.request_refund",
+        "pass_private.void_personal_benefit"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_operational_granular_guards_v1.sql",
+      "blob": "53fefa1fcaa596b0e649e4d57fd0106c5b8d0a93",
+      "functions": [
+        "pass_private.can_read_order_site_signal",
+        "pass_private.find_personal_benefit_receipt",
+        "pass_private.fulfill_personal_benefit",
+        "pass_private.fulfill_redemption",
+        "pass_private.identify_loyalty_customer",
+        "pass_private.list_operational_availability",
+        "pass_private.order_admin_detail",
+        "pass_private.order_admin_list",
+        "pass_private.order_admin_transition",
+        "pass_private.order_report_shortages",
+        "pass_private.preview_personal_benefit",
+        "pass_private.preview_redemption",
+        "pass_private.record_loyalty_invoice",
+        "pass_private.save_operational_availability"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_site_configuration_guards_v1.sql",
+      "blob": "db416a6ccb84fb3c0df578053428e93fc564fc0d",
+      "functions": [
+        "pass_private.settings_policy_allowed",
+        "pass_private.archive_site",
+        "pass_private.list_archived_sites",
+        "pass_private.preview_delivery_rate",
+        "pass_private.preview_order_availability",
+        "pass_private.restore_site",
+        "pass_private.save_delivery_rate",
+        "pass_private.save_operating_week",
+        "pass_private.save_order_configuration",
+        "pass_private.save_satellite",
+        "pass_private.save_schedule_exception",
+        "pass_private.save_scheduled_slot",
+        "pass_private.save_site"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "pass_private.access_shadow_can",
+      "md5": "346cb951883ed2459e311e3718ced6f6",
+      "body_matches": [
+        "supabase/sql/proposals/pass_financial_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_financial_granular_guards_v1.sql"
+      ]
+    },
+    {
+      "name": "pass_private.approve_custom_assignment_v1",
+      "md5": "e1136883b0a401f4e953f233d3a13046",
+      "body_matches": [],
+      "candidates": []
+    },
+    {
+      "name": "pass_private.archive_custom_role_v1",
+      "md5": "b29e1cf2194d03c58e5a759e3e9206b7",
+      "body_matches": [],
+      "candidates": []
+    },
+    {
+      "name": "pass_private.custom_operational_permissions_v1",
+      "md5": "4d88b5c3cdc1f01e5ceb1316bcd23beb",
+      "body_matches": [
+        "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql"
+      ]
+    },
+    {
+      "name": "pass_private.operational_access_context_v2",
+      "md5": "72bea8651645b82df866eaece83a5cb2",
+      "body_matches": [
+        "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql"
+      ]
+    },
+    {
+      "name": "pass_private.operational_permission_can",
+      "md5": "865e66d40a74da9146d4a76483d670a8",
+      "body_matches": [
+        "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_custom_chat_authorization_v1.sql"
+      ]
+    },
+    {
+      "name": "pass_private.save_custom_assignment_v1",
+      "md5": "86b1da6e4844576d0916083bf34484ea",
+      "body_matches": [],
+      "candidates": []
+    },
+    {
+      "name": "pass_private.save_custom_role_v1",
+      "md5": "6a18e0f81fb155870299ccf995cef151",
+      "body_matches": [],
+      "candidates": []
+    },
+    {
+      "name": "public.pass_can_manage_sites",
+      "md5": "722a8f8490b679f156f3eb8d42666299",
+      "body_matches": [
+        "supabase/migrations/20261117024300_pass_site_configuration.sql"
+      ],
+      "candidates": [
+        "supabase/migrations/20261117024300_pass_site_configuration.sql"
+      ]
+    }
+  ]
+}

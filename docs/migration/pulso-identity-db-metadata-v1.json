@@ -1,0 +1,985 @@
+{
+  "source": "vento-pass-dev",
+  "method": "SELECT system catalogs only, table definitions, roles/ACL and column ACL, policy expressions, constraints, indexes, triggers; no business rows. Source metadata not portable DDL, not complete exposure/Auth config audit.",
+  "tables": [
+    {
+      "name": "pass.audit_events",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "actor_user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "site_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "action",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "resource_type",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "resource_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "metadata",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "audit_events_action_check",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(action)) > 0))"
+        },
+        {
+          "name": "audit_events_actor_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "audit_events_metadata_check",
+          "type": "c",
+          "definition": "CHECK ((jsonb_typeof(metadata) = 'object'::text))"
+        },
+        {
+          "name": "audit_events_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "audit_events_resource_type_check",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(resource_type)) > 0))"
+        },
+        {
+          "name": "audit_events_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE SET NULL"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX audit_events_pkey ON pass.audit_events USING btree (id)",
+        "CREATE INDEX audit_events_site_created_idx ON pass.audit_events USING btree (site_id, created_at DESC)"
+      ]
+    },
+    {
+      "name": "pass.site_settings",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "site_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "points_per_1000_cop",
+          "type": "integer",
+          "default": "1",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "online_sales_enabled",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "delivery_enabled",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "checkout_enabled",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "site_settings_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (site_id)"
+        },
+        {
+          "name": "site_settings_points_per_1000_cop_check",
+          "type": "c",
+          "definition": "CHECK (((points_per_1000_cop >= 0) AND (points_per_1000_cop <= 1000)))"
+        },
+        {
+          "name": "site_settings_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pass_site_settings_manager_read",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(( SELECT pass_can_manage_sites() AS pass_can_manage_sites) AND pass_private.settings_policy_allowed('read'::text, site_id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.site_settings FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        },
+        {
+          "name": "site_settings_updated_at",
+          "function": "pass.touch_updated_at()",
+          "definition": "CREATE TRIGGER site_settings_updated_at BEFORE UPDATE ON pass.site_settings FOR EACH ROW EXECUTE FUNCTION pass.touch_updated_at()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX site_settings_pkey ON pass.site_settings USING btree (site_id)"
+      ]
+    },
+    {
+      "name": "pass.sites",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,anon=r/postgres,authenticated=r/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "code",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "type",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "latitude",
+          "type": "numeric(10,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "longitude",
+          "type": "numeric(11,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "address",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "archived_by",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pass_sites_archive_state",
+          "type": "c",
+          "definition": "CHECK ((((archived_at IS NULL) AND (archived_by IS NULL)) OR ((archived_at IS NOT NULL) AND (archived_by IS NOT NULL) AND (NOT is_active))))"
+        },
+        {
+          "name": "sites_code_check",
+          "type": "c",
+          "definition": "CHECK (((length(btrim(code)) >= 2) AND (length(btrim(code)) <= 32)))"
+        },
+        {
+          "name": "sites_code_key",
+          "type": "u",
+          "definition": "UNIQUE (code)"
+        },
+        {
+          "name": "sites_name_check",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(name)) > 0))"
+        },
+        {
+          "name": "sites_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "e2e_lab_anon_hidden",
+          "check": null,
+          "roles": [
+            "anon"
+          ],
+          "using": "(id <> '389c28a9-7d92-42fa-878c-a0ca5a23f6c7'::uuid)",
+          "command": "r",
+          "permissive": false
+        },
+        {
+          "name": "e2e_lab_authenticated_scope",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((id <> '389c28a9-7d92-42fa-878c-a0ca5a23f6c7'::uuid) OR (auth.uid() = ANY (ARRAY['b399308b-fade-49c8-b48a-6c8737147c8f'::uuid, '9e4bc9a2-b927-468b-b2c7-d1802fe06ce5'::uuid])) OR pass_can_manage_sites())",
+          "command": "r",
+          "permissive": false
+        },
+        {
+          "name": "pass_sites_active_select",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "is_active",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "pass_sites_manager_read",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(( SELECT pass_can_manage_sites() AS pass_can_manage_sites) AND pass_private.settings_policy_allowed('read'::text, id))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "(archived_at IS NULL)",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_row",
+          "function": "pass_private.guard_archived_site_row()",
+          "definition": "CREATE TRIGGER guard_archived_site_row BEFORE UPDATE ON pass.sites FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_row()"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sites_pkey ON pass.sites USING btree (id)",
+        "CREATE UNIQUE INDEX sites_code_key ON pass.sites USING btree (code)",
+        "CREATE INDEX pass_sites_archive_idx ON pass.sites USING btree (archived_at)"
+      ]
+    },
+    {
+      "name": "pass.staff_global_roles",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "role",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "staff_global_roles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "staff_global_roles_role_check",
+          "type": "c",
+          "definition": "CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'support'::text])))"
+        },
+        {
+          "name": "staff_global_roles_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pass_global_role_self_select",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(user_id = ( SELECT auth.uid() AS uid))",
+          "command": "r",
+          "permissive": true
+        }
+      ],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX staff_global_roles_pkey ON pass.staff_global_roles USING btree (user_id)"
+      ]
+    },
+    {
+      "name": "pass.staff_site_roles",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "site_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "role",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "staff_site_roles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id, site_id, role)"
+        },
+        {
+          "name": "staff_site_roles_role_check",
+          "type": "c",
+          "definition": "CHECK ((role = ANY (ARRAY['cashier'::text, 'waiter'::text, 'orders'::text, 'delivery_manager'::text, 'courier'::text])))"
+        },
+        {
+          "name": "staff_site_roles_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "staff_site_roles_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [
+        {
+          "name": "pass_site_role_self_select",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(user_id = ( SELECT auth.uid() AS uid))",
+          "command": "r",
+          "permissive": true
+        },
+        {
+          "name": "site_archive_visibility",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "((site_id IS NULL) OR pass_private.archive_scope_visible('site'::text, site_id))",
+          "command": "r",
+          "permissive": false
+        }
+      ],
+      "triggers": [
+        {
+          "name": "guard_archived_site_write",
+          "function": "pass_private.guard_archived_site_write()",
+          "definition": "CREATE TRIGGER guard_archived_site_write BEFORE INSERT OR DELETE OR UPDATE ON pass.staff_site_roles FOR EACH ROW EXECUTE FUNCTION pass_private.guard_archived_site_write('site', 'site_id')"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX staff_site_roles_pkey ON pass.staff_site_roles USING btree (user_id, site_id, role)",
+        "CREATE INDEX staff_site_roles_by_site_idx ON pass.staff_site_roles USING btree (site_id, role)"
+      ]
+    },
+    {
+      "name": "pass_private.access_custom_assignments",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "site_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "role_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "is_requested",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "revision",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "approved_role_revision",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "access_custom_approval_requires_request",
+          "type": "c",
+          "definition": "CHECK ((is_requested OR (approved_role_revision IS NULL)))"
+        },
+        {
+          "name": "access_custom_assignments_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id, site_id, role_id)"
+        },
+        {
+          "name": "access_custom_assignments_role_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (role_id) REFERENCES pass_private.access_custom_roles(id)"
+        },
+        {
+          "name": "access_custom_assignments_site_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (site_id) REFERENCES pass.sites(id)"
+        },
+        {
+          "name": "access_custom_assignments_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX access_custom_assignments_pkey ON pass_private.access_custom_assignments USING btree (user_id, site_id, role_id)",
+        "CREATE INDEX access_custom_assignments_role_idx ON pass_private.access_custom_assignments USING btree (role_id)",
+        "CREATE INDEX access_custom_assignments_site_idx ON pass_private.access_custom_assignments USING btree (site_id)"
+      ]
+    },
+    {
+      "name": "pass_private.access_custom_role_permissions",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "role_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "permission_code",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "permission_scope",
+          "type": "text",
+          "default": "'site'::text",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "access_custom_role_permission_permission_code_permission_s_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (permission_code, permission_scope) REFERENCES pass_private.access_shadow_permissions(code, scope)"
+        },
+        {
+          "name": "access_custom_role_permissions_permission_scope_check",
+          "type": "c",
+          "definition": "CHECK ((permission_scope = 'site'::text))"
+        },
+        {
+          "name": "access_custom_role_permissions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (role_id, permission_code)"
+        },
+        {
+          "name": "access_custom_role_permissions_role_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (role_id) REFERENCES pass_private.access_custom_roles(id)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX access_custom_role_permissions_pkey ON pass_private.access_custom_role_permissions USING btree (role_id, permission_code)"
+      ]
+    },
+    {
+      "name": "pass_private.access_custom_roles",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "description",
+          "type": "text",
+          "default": "''::text",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "revision",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "acl": null,
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "access_custom_roles_description_check",
+          "type": "c",
+          "definition": "CHECK ((length(description) <= 500))"
+        },
+        {
+          "name": "access_custom_roles_name_check",
+          "type": "c",
+          "definition": "CHECK (((name = btrim(name)) AND ((length(name) >= 1) AND (length(name) <= 100))))"
+        },
+        {
+          "name": "access_custom_roles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX access_custom_roles_pkey ON pass_private.access_custom_roles USING btree (id)",
+        "CREATE UNIQUE INDEX access_custom_roles_name_key ON pass_private.access_custom_roles USING btree (lower(name))"
+      ]
+    },
+    {
+      "name": "pass_private.access_shadow_permissions",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "code",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "scope",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "site_state",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "access_shadow_permissions_check",
+          "type": "c",
+          "definition": "CHECK ((((scope = 'global'::text) AND (site_state = 'none'::text)) OR ((scope = 'site'::text) AND ((site_state = ANY (ARRAY['active'::text, 'unarchived'::text])) OR ((site_state = 'existing'::text) AND (code = ANY (ARRAY['pass.benefits.campaign.archive'::text, 'pass.benefits.campaign.pause'::text, 'pass.benefits.campaign.read'::text, 'pass.payments.refund.request'::text, 'pass.promotions.read'::text, 'pass.rewards.read'::text, 'pass.settings.site.archive'::text, 'pass.settings.site.restore'::text, 'pass.settings.site.archived.read'::text])))))))"
+        },
+        {
+          "name": "access_shadow_permissions_code_check",
+          "type": "c",
+          "definition": "CHECK ((code ~ '^pass[.][a-z_]+([.][a-z_]+)+$'::text))"
+        },
+        {
+          "name": "access_shadow_permissions_code_scope_key",
+          "type": "u",
+          "definition": "UNIQUE (code, scope)"
+        },
+        {
+          "name": "access_shadow_permissions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (code)"
+        },
+        {
+          "name": "access_shadow_permissions_scope_check",
+          "type": "c",
+          "definition": "CHECK ((scope = ANY (ARRAY['global'::text, 'site'::text])))"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX access_shadow_permissions_pkey ON pass_private.access_shadow_permissions USING btree (code)",
+        "CREATE UNIQUE INDEX access_shadow_permissions_code_scope_key ON pass_private.access_shadow_permissions USING btree (code, scope)"
+      ]
+    },
+    {
+      "name": "pass_private.access_shadow_role_permissions",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "role_scope",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "role_code",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "permission_code",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "permission_scope",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "access_shadow_role_permission_permission_code_permission_s_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (permission_code, permission_scope) REFERENCES pass_private.access_shadow_permissions(code, scope)"
+        },
+        {
+          "name": "access_shadow_role_permissions_check",
+          "type": "c",
+          "definition": "CHECK (((role_scope = 'global'::text) OR (permission_scope = 'site'::text)))"
+        },
+        {
+          "name": "access_shadow_role_permissions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (role_scope, role_code, permission_code)"
+        },
+        {
+          "name": "access_shadow_role_permissions_role_scope_role_code_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (role_scope, role_code) REFERENCES pass_private.access_shadow_roles(scope, code)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX access_shadow_role_permissions_pkey ON pass_private.access_shadow_role_permissions USING btree (role_scope, role_code, permission_code)"
+      ]
+    },
+    {
+      "name": "pass_private.access_shadow_roles",
+      "rls": true,
+      "force_rls": false,
+      "owner": "postgres",
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "columns": [
+        {
+          "acl": null,
+          "name": "scope",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "code",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "acl": null,
+          "name": "label",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "access_shadow_roles_code_check",
+          "type": "c",
+          "definition": "CHECK ((code ~ '^[a-z_]+$'::text))"
+        },
+        {
+          "name": "access_shadow_roles_label_check",
+          "type": "c",
+          "definition": "CHECK ((length(btrim(label)) > 0))"
+        },
+        {
+          "name": "access_shadow_roles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (scope, code)"
+        },
+        {
+          "name": "access_shadow_roles_scope_check",
+          "type": "c",
+          "definition": "CHECK ((scope = ANY (ARRAY['global'::text, 'site'::text])))"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX access_shadow_roles_pkey ON pass_private.access_shadow_roles USING btree (scope, code)"
+      ]
+    }
+  ]
+}

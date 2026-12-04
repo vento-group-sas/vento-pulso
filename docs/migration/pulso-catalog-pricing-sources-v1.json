@@ -1,0 +1,229 @@
+{
+  "method": "Source inventory, lexical definitions; no execution or SQL equivalence claim.",
+  "files": [
+    {
+      "repo": "vento-group-sas/vento-pulso",
+      "ref": "feat/pos-v2-native-offer-domain-20261022",
+      "path": "src/modules/pos-v2/domain/offer.mjs",
+      "blob": "d6ca126fae19d5203434c424d50f086ae99ff4cd",
+      "objects": [],
+      "exports": [
+        "export function createOfferDraft(input) {",
+        "export function transitionOffer(offer, command) {",
+        "export function assessOffer(offer, { siteId, channel, quantityMilli, at, evidence } = {}) {",
+        "export function quotePublishedOffer(offer, input) {"
+      ],
+      "notes": [
+        "const DOMAIN = 'PULSO_POS_V2_OFFER';",
+        "const CHANNELS = new Set(['counter', 'table', 'pickup', 'delivery', 'web', 'marketplace', 'messaging']);",
+        "const TAX_MODES = new Set(['EXCLUSIVE', 'INCLUSIVE']);",
+        "function fail(code, Type = Error) {",
+        "function id(value, name) {",
+        "function cop(value, name, allowZero = true) {",
+        "function utc(value, name) {",
+        "function channels(value) {",
+        "function freeze(value) {",
+        "function allowedKeys(value, names) {",
+        "function validateTerms(input) {",
+        "function offerCheck(offer) {",
+        "function auditEvent(type, from, to, actorId, at, revision, decisionId = null, reason = null) {",
+        "function appendEvent(offer, type, nextStatus, actorId, at, decisionId = null, reason = null) {",
+        "function actorAuthorization(offer, { actorId, decision, type, at }) {",
+        "function validateMoment(offer, at) {",
+        "function evidenceCheck(offer, siteId, at, qty, evidence) {",
+        "function halfUp(numerator, denominator) {",
+        "function safeAdd(a, b) {"
+      ]
+    },
+    {
+      "repo": "vento-group-sas/vento-pulso",
+      "ref": "feature/pulso-native-pos-domain-core-20261022",
+      "path": "src/modules/pos/lib/native-sale-money.mjs",
+      "blob": "e30ab6c8b034b98eed4f52135040beb6cc6d8f39",
+      "objects": [],
+      "exports": [
+        "export function quoteSale(lines,{idempotencyKey,tipCop=0}={}){",
+        "export function quoteTenders(quote,tenders){"
+      ],
+      "notes": [
+        "const positive=(x,n,zero=false)=>{if(!Number.isSafeInteger(x)||(zero?x<0:x<=0))throw new RangeError(n);return x};",
+        "const add=(x,y)=>{const z=x+y;if(!Number.isSafeInteger(z))throw new RangeError('money_overflow');return z};",
+        "const halfUp=(a,b)=>{const z=(a+b/2n)/b;if(z>BigInt(Number.MAX_SAFE_INTEGER))throw new RangeError('money_overflow');return Number(z)};"
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261117132227_pass_port_catalog.sql",
+      "blob": "262cbeaaa38236c218fd36738040bd0e3bd474db",
+      "objects": [
+        "table pass.catalog_items",
+        "table pass.catalog_item_presentation",
+        "table pass.catalog_item_collections",
+        "table pass.catalog_item_option_groups",
+        "table pass.catalog_item_options",
+        "table pass.catalog_item_customization_templates",
+        "table pass.catalog_item_customization_template_assignments",
+        "table pass.catalog_item_customization_template_groups",
+        "table pass.catalog_option_visual_assets",
+        "table pass.catalog_item_option_consumption_rules",
+        "table pass.catalog_item_option_recipe_effects",
+        "FUNCTION pass.ensure_commercial_collection_category",
+        "FUNCTION pass.reconcile_catalog_items_after_collection_status_change",
+        "FUNCTION pass.validate_catalog_item_collection_site",
+        "FUNCTION pass.validate_catalog_item_option_rappi_level",
+        "FUNCTION pass.validate_catalog_item_product_site",
+        "function pass.validate_catalog_template_site"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Structural port of real catalog schema from vento-os-dev, read-only metadata.",
+        "-- Target ONLY vento-pass-dev. NOT APPLIED. No business rows or credentials.",
+        "-- Requires pass_port_commerce_config and pass_port_satellites already installed.",
+        "-- Sales authority = pass.catalog_items.id and its own price, not shared inventory.",
+        "-- Legacy product_id/ingredient/reference IDs remain optional or historical",
+        "-- compatibility fields, never external FKs or authority for payment/stock.",
+        "-- Inventory/recipe-effect tables retain mobile nested-query contract but are",
+        "-- intentionally empty, not imported or used for stock adjustments."
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261117160705_pass_admin_customization_v2.sql",
+      "blob": "515cab81186351c115d225b227a109211926c683",
+      "objects": [
+        "function pass_private.save_product_customization",
+        "function public.pass_save_product_customization"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Pass Admin V2: direct product groups, options and presentation.",
+        "-- Reuses the installed catalog; no external product or inventory lookup."
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261117171110_pass_commercial_components.sql",
+      "blob": "135c94bedeaad27664505e16d2fefe6f9d9225e4",
+      "objects": [
+        "table pass.commercial_components",
+        "table pass.catalog_item_components",
+        "function pass_private.save_commercial_component",
+        "function public.pass_save_commercial_component",
+        "function pass_private.save_item_component",
+        "function public.pass_save_item_component",
+        "function pass_private.commercial_option_allowed",
+        "function pass_private.commercial_selection_capacity",
+        "FUNCTION pass_private.save_product_customization"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Pass: commercial composition and authorized modifiers, not inventory.",
+        "-- Admin composition increment. Checkout and mobile consumer validation remain separate.",
+        "-- New nullable references preserve existing migrated choices without guessing their composition.",
+        "-- One shared predicate for option creation, template assignment, preview and server order validation.",
+        "-- A preference is a curated nonphysical choice (e.g. size or presentation); no arbitrary customer text.",
+        "-- Physical removals need an included and explicitly removable component; extras need permission",
+        "-- on this product and availability in this site. A linked item is a real same-site active product.",
+        "-- Integrate the actual installed RPC without changing its callable signature."
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261117175702_pass_admin_template_library.sql",
+      "blob": "c97aa3d388eff5c6b9349af35a47ca94fb7bbe3b",
+      "objects": [
+        "function pass_private.template_assignment_allowed",
+        "function pass_private.template_link_cycle",
+        "function pass_private.save_template",
+        "function public.pass_save_template",
+        "function pass_private.save_template_assignment",
+        "function public.pass_save_template_assignment",
+        "function pass_private.guard_shared_group",
+        "function pass_private.guard_template_option_cycle",
+        "function pass_private.list_template_compatibility",
+        "function public.pass_list_template_compatibility",
+        "function pass_private.guard_template_own_group_code"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Reuse original Pass template, group and assignment contracts.",
+        "-- All mutations use the own Pass manager role; no inventory or external catalog.",
+        "-- Check the full same-site linked-product graph including active shared groups.",
+        "-- UNION (not UNION ALL) bounds recursion even in the presence of a cycle.",
+        "-- First safe shared-library version: reserve the source group while in use.",
+        "-- No silent changes to other products. Unassign explicitly before editing the shared rules.",
+        "-- A direct option can also close a cycle through a previously assigned template.",
+        "-- A manager can inspect compatibility independently of a mutation."
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261118164816_pass_admin_cart_pricing.sql",
+      "blob": "c1658a8f8a035adb2358c984513b436622bac6d1",
+      "objects": [
+        "function pass_private.cart_effective_groups",
+        "function pass_private.price_cart_unit",
+        "function pass_private.price_cart",
+        "function pass_private.preview_cart_price",
+        "function public.pass_preview_cart_price",
+        "function pass_private.preview_cart_product",
+        "function public.pass_preview_cart_product"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Read-only cart pricing. Customer prices are never accepted as input.",
+        "-- Admin-only product configuration for the cart editor, including inherited options."
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261119150037_pass_commercial_promotions.sql",
+      "blob": "d6ea5df57d9b1f26bb1d4c1ccaff057192fa00d3",
+      "objects": [
+        "table pass.commercial_promotions",
+        "function pass_private.promotion_manager",
+        "function pass_private.list_promotions",
+        "function public.pass_list_promotions",
+        "function pass_private.save_promotion",
+        "function public.pass_save_promotion",
+        "function pass_private.calculate_promotion_discount",
+        "function pass_private.evaluate_promotion",
+        "function pass_private.clear_empty_cart_promotion",
+        "function pass_private.customer_cart_snapshot",
+        "function pass_private.set_my_cart_promotion",
+        "function public.pass_set_my_cart_promotion",
+        "function pass_private.checkout_quote",
+        "function pass_private.place_my_order",
+        "function pass_private.reprice_order_revision",
+        "function pass_private.submit_my_order_revision"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Stage 31: one explicit coupon per site/cart, with transactional usage and historical terms.",
+        "-- Coupon applies only to merchandise, including priced options; never to delivery.",
+        "-- Free orders are outside MVP. Ineligible revisions explicitly quote zero discount.",
+        "-- Clear coupon when empty, preserving the cart tombstone."
+      ]
+    },
+    {
+      "repo": "carlosibarraariza/vento-pass",
+      "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+      "path": "supabase/migrations/20261119221419_pass_mobile_product_quote.sql",
+      "blob": "ffec0cd0619ad02413bc4398ff8773cfa28fc339",
+      "objects": [
+        "function pass_private.mobile_product_quote",
+        "function public.pass_mobile_product_quote"
+      ],
+      "exports": [],
+      "notes": [
+        "-- Informational quote; does not create orders, cart, slots or payments."
+      ]
+    }
+  ]
+}

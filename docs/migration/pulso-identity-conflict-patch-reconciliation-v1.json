@@ -1,0 +1,80 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "patch_blob": "445bdd98508cd6518941e5f89b0d106ed9facea1",
+  "method": "Simulación textual en memoria del regexp_replace versionado; NO se ejecutó el SQL ni se modificó DEV. Compara prosrc con trim/CRLF. No certifica DDL completo.",
+  "functions": [
+    {
+      "name": "pass_private.approve_custom_assignment_v1",
+      "md5": "e1136883b0a401f4e953f233d3a13046",
+      "candidates": [
+        {
+          "source": "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+          "patch": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+          "count": 2,
+          "body_match": false,
+          "expected_length": 3625,
+          "live_length": 3623
+        },
+        {
+          "source": "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql",
+          "patch": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+          "count": 2,
+          "body_match": true,
+          "expected_length": 3623,
+          "live_length": 3623
+        }
+      ]
+    },
+    {
+      "name": "pass_private.archive_custom_role_v1",
+      "md5": "b29e1cf2194d03c58e5a759e3e9206b7",
+      "candidates": [
+        {
+          "source": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+          "patch": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+          "count": 1,
+          "body_match": true,
+          "expected_length": 1459,
+          "live_length": 1459
+        }
+      ]
+    },
+    {
+      "name": "pass_private.save_custom_assignment_v1",
+      "md5": "86b1da6e4844576d0916083bf34484ea",
+      "candidates": [
+        {
+          "source": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+          "patch": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+          "count": 2,
+          "body_match": false,
+          "expected_length": 3488,
+          "live_length": 3516
+        },
+        {
+          "source": "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+          "patch": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+          "count": 2,
+          "body_match": true,
+          "expected_length": 3516,
+          "live_length": 3516
+        }
+      ]
+    },
+    {
+      "name": "pass_private.save_custom_role_v1",
+      "md5": "6a18e0f81fb155870299ccf995cef151",
+      "candidates": [
+        {
+          "source": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+          "patch": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+          "count": 2,
+          "body_match": true,
+          "expected_length": 2997,
+          "live_length": 2997
+        }
+      ]
+    }
+  ]
+}

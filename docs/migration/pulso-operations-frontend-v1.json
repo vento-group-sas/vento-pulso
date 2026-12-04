@@ -1,0 +1,283 @@
+{
+  "source": "vento-group-sas/vento-pulso",
+  "ref": "69e1656c91918c55ff2000ebc6e6ff74b3574942",
+  "method": "Source bodies read; lexical dependency/mutation candidates, not exhaustive call graph or runtime test.",
+  "files": [
+    {
+      "path": "src/app/salon/page.tsx",
+      "blob": "4e47a7b4a7e569d05013c0c351ca7fc7d51e6d99",
+      "imports": [
+        "@/lib/auth/guard",
+        "@/modules/salon/components/salon-page",
+        "@/modules/salon/types"
+      ],
+      "calls": [
+        "from:pos_zones",
+        "from:pos_tables",
+        "from:pos_sessions",
+        "from:pos_table_service_calls"
+      ],
+      "writes": [],
+      "exports": [
+        "export default async function PulsoSalonPage({"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/modules/salon/components/salon-page.tsx",
+      "blob": "d826254a0a0e01c2c1d9f5d183949149462cd847",
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/lib/supabase/client",
+        "@/modules/salon/lib/status",
+        "@/modules/salon/types"
+      ],
+      "calls": [
+        "from:pos_zones",
+        "from:pos_tables",
+        "from:pos_sessions",
+        "from:pos_table_service_calls",
+        "channel:salon-live-${siteId}"
+      ],
+      "writes": [
+        ".update(patch)",
+        ".insert({"
+      ],
+      "exports": [
+        "export function SalonPage({ siteId, initialSnapshot }: SalonPageProps) {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/modules/salon/lib/status.ts",
+      "blob": "95b06cba76bf4b573c914868d5b24c8d13852d5d",
+      "imports": [
+        "@/modules/salon/types"
+      ],
+      "calls": [],
+      "writes": [],
+      "exports": [
+        "export function deriveTableUiStatus(",
+        "export function buildTableViews(input: {",
+        "export function sortCalls(calls: SalonCallRow[]): SalonCallRow[] {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/modules/salon/types.ts",
+      "blob": "3a1ecc52bf760cc1c6162f210db0d84e5444a70d",
+      "imports": [],
+      "calls": [],
+      "writes": [],
+      "exports": [
+        "export type SalonZoneRow = {",
+        "export type SalonTableRow = {",
+        "export type SalonSessionRow = {",
+        "export type SalonCallRow = {",
+        "export type SalonTableStatus =",
+        "export type SalonTableView = SalonTableRow & {",
+        "export type SalonSnapshot = {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/page.tsx",
+      "blob": "abcaefaec16a42e4ece18575addb93e25b1a1228",
+      "imports": [
+        "next/link",
+        "next/navigation",
+        "lucide-react",
+        "@/lib/auth/guard",
+        "./orders-board-live",
+        "./orders-live-bridge"
+      ],
+      "calls": [
+        "from:orders",
+        "rpc:update_order_operational_state",
+        "from:order_messages",
+        "from:order_billing_requests",
+        "from:order_items",
+        "from:products",
+        "from:order_item_options",
+        "from:order_status_events",
+        "from:employees",
+        "from:order_conversations"
+      ],
+      "writes": [
+        "const { data: rpcResult, error: rpcError } = await supabase.rpc(",
+        "const { data: rpcResult, error: rpcError } = await supabase.rpc(",
+        ".insert({"
+      ],
+      "exports": [
+        "export async function updateOperationalOrderAction(formData: FormData) {",
+        "export async function assignDispatchOrderAction(formData: FormData) {",
+        "export async function sendOrderMessageLiveAction(input: {",
+        "export default async function OrdersOperationalPage({"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/orders-board.tsx",
+      "blob": "5682cf13039fbc7651512153c36f0162839d2d25",
+      "imports": [
+        "react",
+        "next/navigation",
+        "lucide-react",
+        "@/lib/supabase/client",
+        "./orders-board-legacy"
+      ],
+      "calls": [
+        "rpc:update_order_gift_operational_state"
+      ],
+      "writes": [
+        "const { error } = await supabase.rpc(\"update_order_gift_operational_state\", {"
+      ],
+      "exports": [
+        "export function OrdersBoard(props: OrdersBoardProps) {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/orders-board-live.tsx",
+      "blob": "695d659fa7d420c807948eedd32dbbf5b9fef89e",
+      "imports": [
+        "react",
+        "next/navigation",
+        "@/lib/supabase/client",
+        "./orders-board"
+      ],
+      "calls": [
+        "from:orders",
+        "rpc:update_order_operational_state",
+        "rpc:update_order_gift_operational_state",
+        "channel:pulso-orders-local:${props.siteId}"
+      ],
+      "writes": [
+        "const { data, error } = await supabase.rpc(\"update_order_operational_state\", {",
+        "operationInFlightRef.current.delete(orderId);",
+        "const { data, error } = await supabase.rpc(\"update_order_operational_state\", {",
+        "operationInFlightRef.current.delete(orderId);",
+        "const { data, error } = await supabase.rpc(\"update_order_gift_operational_state\", {",
+        "operationInFlightRef.current.delete(orderId);"
+      ],
+      "exports": [
+        "export function OrdersBoardLive(props: OrdersBoardLiveProps) {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/orders-live-bridge.tsx",
+      "blob": "127093daa57f33fa5d92456961f99968b136efc4",
+      "imports": [
+        "react",
+        "next/navigation",
+        "lucide-react",
+        "@/lib/supabase/client",
+        "./orders-chat-inbox"
+      ],
+      "calls": [
+        "channel:pulso-orders-live-${siteId}"
+      ],
+      "writes": [],
+      "exports": [
+        "export function OrdersLiveBridge({ siteId }: OrdersLiveBridgeProps) {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/delivery-dispatch-bridge.tsx",
+      "blob": "4f59e8fd7fb6533b4c3eef2354589050c465a8c0",
+      "imports": [
+        "react",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "from:orders",
+        "rpc:create_order_delivery_courier_link"
+      ],
+      "writes": [
+        "const { data: linkData, error: linkError } = await supabase.rpc("
+      ],
+      "exports": [
+        "export function DeliveryDispatchBridge() {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/delivery-override-bridge.tsx",
+      "blob": "a3419fb82b6fe2a1b149960d377726ac94a03617",
+      "imports": [
+        "react",
+        "next/navigation",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "from:orders",
+        "rpc:has_permission",
+        "rpc:override_order_delivery_confirmation"
+      ],
+      "writes": [
+        "const { data: allowed } = await supabase.rpc(\"has_permission\", {",
+        "const { data, error } = await supabase.rpc(\"override_order_delivery_confirmation\", {"
+      ],
+      "exports": [
+        "export function DeliveryOverrideBridge() {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/orders-chat-inbox.tsx",
+      "blob": "c1578294453135ca7d8d6d3322f486b64674f288",
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "rpc:mark_order_conversation_read",
+        "from:order_conversations",
+        "rpc:get_staff_order_chat_unread_counts",
+        "from:orders",
+        "from:order_messages",
+        "rpc:set_order_conversation_archived",
+        "rpc:archive_finished_order_conversations",
+        "channel:pulso-chat-inbox:${siteId}"
+      ],
+      "writes": [
+        "const { error: readError } = await supabase.rpc(\"mark_order_conversation_read\", {",
+        "supabase.rpc(\"get_staff_order_chat_unread_counts\", { p_site_id: siteId }),",
+        "const { error: archiveError } = await supabase.rpc(",
+        "const { data, error: archiveError } = await supabase.rpc(",
+        ".insert({",
+        "const { error: notifyError } = await supabase.functions.invoke(\"order-message-notify\", {"
+      ],
+      "exports": [
+        "export function OrdersChatInbox({ siteId }: { siteId: string }) {"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    },
+    {
+      "path": "src/app/orders/order-chat-live.tsx",
+      "blob": "1ebd31c4a331d6d00ee04c94269c6e9890614b41",
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/lib/supabase/client"
+      ],
+      "calls": [
+        "rpc:mark_order_conversation_read",
+        "from:order_messages",
+        "channel:order-chat:${conversationId}"
+      ],
+      "writes": [
+        "const { error: readError } = await supabase.rpc(\"mark_order_conversation_read\", {",
+        "const { error: notifyError } = await supabase.functions.invoke(\"order-message-notify\", {"
+      ],
+      "exports": [
+        "export function OrderChatLive({"
+      ],
+      "status": "SOURCE_READ_LEXICAL_INVENTORY"
+    }
+  ]
+}

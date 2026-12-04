@@ -1,0 +1,227 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Comparación de extensión y referencias de cuatro cuerpos no coincidentes. No exporta cuerpos instalados, datos ni secretos. Una igualdad al retirar espacios no certifica semántica.",
+  "functions": [
+    {
+      "name": "pass_private.approve_custom_assignment_v1",
+      "md5": "e1136883b0a401f4e953f233d3a13046",
+      "live_length": 3623,
+      "candidates": [
+        {
+          "path": "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+          "source_length": 3045,
+          "whitespace_only_candidate": false,
+          "common_prefix_lines": 8,
+          "common_suffix_lines": 8,
+          "source_changed_line_count": 10,
+          "live_changed_line_count": 14,
+          "source_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass_private.access_custom_role_permissions",
+            "pass_private.custom_operational_permissions_v1",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ],
+          "live_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass_private.access_custom_role_permissions",
+            "pass_private.custom_delegable_permissions_v1",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        },
+        {
+          "path": "supabase/sql/proposals/pass_delegated_catalog_consult_v1.sql",
+          "source_length": 3043,
+          "whitespace_only_candidate": false,
+          "common_prefix_lines": 8,
+          "common_suffix_lines": 8,
+          "source_changed_line_count": 10,
+          "live_changed_line_count": 14,
+          "source_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass_private.access_custom_role_permissions",
+            "pass_private.custom_delegable_permissions_v1",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ],
+          "live_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass_private.access_custom_role_permissions",
+            "pass_private.custom_delegable_permissions_v1",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pass_private.archive_custom_role_v1",
+      "md5": "b29e1cf2194d03c58e5a759e3e9206b7",
+      "live_length": 1459,
+      "candidates": [
+        {
+          "path": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+          "source_length": 1172,
+          "whitespace_only_candidate": false,
+          "common_prefix_lines": 5,
+          "common_suffix_lines": 9,
+          "source_changed_line_count": 1,
+          "live_changed_line_count": 3,
+          "source_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.custom_role_snapshot",
+            "pass_private.access_custom_assignments",
+            "pass.audit_events",
+            "auth.uid"
+          ],
+          "live_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.custom_role_snapshot",
+            "pass_private.access_custom_assignments",
+            "pass.audit_events",
+            "auth.uid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pass_private.save_custom_assignment_v1",
+      "md5": "86b1da6e4844576d0916083bf34484ea",
+      "live_length": 3516,
+      "candidates": [
+        {
+          "path": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+          "source_length": 2908,
+          "whitespace_only_candidate": false,
+          "common_prefix_lines": 9,
+          "common_suffix_lines": 6,
+          "source_changed_line_count": 16,
+          "live_changed_line_count": 20,
+          "source_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ],
+          "live_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        },
+        {
+          "path": "supabase/sql/proposals/pass_custom_operational_authorization_v1.sql",
+          "source_length": 2936,
+          "whitespace_only_candidate": false,
+          "common_prefix_lines": 9,
+          "common_suffix_lines": 10,
+          "source_changed_line_count": 12,
+          "live_changed_line_count": 16,
+          "source_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ],
+          "live_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.access_custom_assignments",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_can",
+            "pass.access",
+            "auth.uid",
+            "pass.staff_global_roles",
+            "auth.users",
+            "pass.sites",
+            "pass.audit_events"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pass_private.save_custom_role_v1",
+      "md5": "6a18e0f81fb155870299ccf995cef151",
+      "live_length": 2997,
+      "candidates": [
+        {
+          "path": "supabase/sql/proposals/pass_custom_roles_foundation_v1.sql",
+          "source_length": 2423,
+          "whitespace_only_candidate": false,
+          "common_prefix_lines": 14,
+          "common_suffix_lines": 14,
+          "source_changed_line_count": 5,
+          "live_changed_line_count": 9,
+          "source_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_permissions",
+            "pass_private.custom_role_snapshot",
+            "pass_private.access_custom_role_permissions",
+            "pass.audit_events",
+            "auth.uid"
+          ],
+          "live_refs": [
+            "pass_private.access_custom_roles",
+            "pass_private.custom_roles_require_owner",
+            "pass_private.access_shadow_permissions",
+            "pass_private.custom_role_snapshot",
+            "pass_private.access_custom_role_permissions",
+            "pass.audit_events",
+            "auth.uid"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+{
+  "source": "carlosibarraariza/vento-pass",
+  "ref": "9cefbb671ee43bbad06817364daea507ece7f99f",
+  "method": "Read-only pg_proc vs source bodies; conflict patch textual simulation; no DDL equivalence claim.",
+  "files": [
+    {
+      "path": "supabase/migrations/20261117160705_pass_admin_customization_v2.sql",
+      "blob": "515cab81186351c115d225b227a109211926c683",
+      "functions": [
+        "pass_private.save_product_customization",
+        "public.pass_save_product_customization"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261117171110_pass_commercial_components.sql",
+      "blob": "135c94bedeaad27664505e16d2fefe6f9d9225e4",
+      "functions": [
+        "pass_private.save_commercial_component",
+        "public.pass_save_commercial_component",
+        "pass_private.save_item_component",
+        "public.pass_save_item_component",
+        "pass_private.commercial_option_allowed",
+        "pass_private.commercial_selection_capacity",
+        "pass_private.save_product_customization"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261117175702_pass_admin_template_library.sql",
+      "error": "UNKNOWN: Error code: UNKNOWN; Error: RemoteProtocolError: Server disconnected without sending a response."
+    },
+    {
+      "path": "supabase/sql/proposals/pass_customization_granular_guards_v1.sql",
+      "blob": "63c449b5f162be3c7f99a901502199354b0d5127",
+      "functions": [
+        "pass_private.delete_unused_template",
+        "pass_private.save_commercial_component",
+        "pass_private.save_item_component",
+        "pass_private.save_product_customization",
+        "pass_private.save_template",
+        "pass_private.save_template_assignment"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_commercial_input_validation_v1.sql",
+      "blob": "26606164569cad2d77f6f3a8cb6059d8ea09ecaa",
+      "functions": [
+        "pass_private.guard_commercial_input_v1"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_catalog_internal_codes_v1.sql",
+      "blob": "2ff18454d9c3972906e4f31735f793c3ed6b01ce",
+      "functions": [
+        "pass_private.new_catalog_internal_code",
+        "pass_private.save_catalog_record",
+        "pass_private.save_product_customization"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_duplicate_template_codes_v1.sql",
+      "blob": "a3524b129c1a4ce24eb0c9b93bbe8855cab03a9a",
+      "functions": [
+        "pass_private.duplicate_catalog_item",
+        "pass_private.new_catalog_internal_code",
+        "pass_private.save_template"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_template_draft_origin_v1.sql",
+      "blob": "05f86c0a73e42db6fbdc91b1a2427ab0121d4e00",
+      "functions": [
+        "pass_private.template_assignment_allowed",
+        "pass_private.save_template"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_delete_unused_template_v1.sql",
+      "blob": "ccce3d90d3b8ddea56ef0db31ce26e9be0d711ef",
+      "functions": [
+        "pass_private.delete_unused_template",
+        "public.pass_delete_unused_template"
+      ]
+    },
+    {
+      "path": "supabase/sql/proposals/pass_domain_conflict_http_v1.sql",
+      "blob": "445bdd98508cd6518941e5f89b0d106ed9facea1",
+      "functions": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "pass_private.commercial_option_allowed",
+      "args": "p_item_id uuid, p_effect text, p_component uuid, p_replaced uuid, p_linked_item uuid",
+      "ddl_md5": "491edd01a8ef16785752f15eac711d74",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "lexical_refs": [
+        "pass.catalog_item_components",
+        "pass.catalog_items",
+        "pass.commercial_components"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.commercial_selection_capacity",
+      "args": "p_selection text, p_display text, p_max integer, p_count integer",
+      "ddl_md5": "37663fd7abfa4f8d92055f3ea92673ff",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "lexical_refs": [],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.delete_unused_template",
+      "args": "p_site uuid, p_id uuid, p_expected timestamp with time zone",
+      "ddl_md5": "b3218d6584208ce0d181bb9cdde0c9c2",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql",
+        "supabase/sql/proposals/pass_delete_unused_template_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass.catalog",
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups",
+        "pass.catalog_item_customization_templates",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can"
+      ],
+      "state": "MATCH_AFTER_VERSIONED_CONFLICT_PATCH"
+    },
+    {
+      "name": "pass_private.guard_shared_group",
+      "args": "",
+      "ddl_md5": "66be97ff952c599ad7a9bea753b3a8e8",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "pass_private.guard_template_option_cycle",
+      "args": "",
+      "ddl_md5": "79b19644cffd28d28d3e6e98043216f8",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass.catalog_item_option_groups",
+        "pass.catalog_items",
+        "pass_private.template_link_cycle"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "pass_private.guard_template_own_group_code",
+      "args": "",
+      "ddl_md5": "b8d588162665142f25a792d8be1ae8af",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_item_option_groups"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "pass_private.list_template_compatibility",
+      "args": "p_item uuid",
+      "ddl_md5": "0beacc006551daa0fb36ed9d407684e8",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.catalog",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_items",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.template_assignment_allowed"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "pass_private.save_commercial_component",
+      "args": "p_site_id uuid, p_component_id uuid, p_expected_updated_at timestamp with time zone, p_name text, p_available boolean",
+      "ddl_md5": "32b14d07d91df02e9ad2675a6275e44b",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql",
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass.catalog",
+        "pass.commercial_components",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can"
+      ],
+      "state": "MATCH_AFTER_VERSIONED_CONFLICT_PATCH"
+    },
+    {
+      "name": "pass_private.save_item_component",
+      "args": "p_item_id uuid, p_component_id uuid, p_expected_updated_at timestamp with time zone, p_included boolean, p_remove boolean, p_add boolean",
+      "ddl_md5": "24a5acb9e4fe385c13e1b5186124314b",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql",
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass.catalog",
+        "pass.catalog_item_components",
+        "pass.catalog_items",
+        "pass.commercial_components",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can"
+      ],
+      "state": "MATCH_AFTER_VERSIONED_CONFLICT_PATCH"
+    },
+    {
+      "name": "pass_private.save_product_customization",
+      "args": "p_item_id uuid, p_entity text, p_id uuid, p_group_id uuid, p_expected_updated_at timestamp with time zone, p_fields jsonb",
+      "ddl_md5": "1b8367a6575a6c227feaf478dc1e68e1",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/migrations/20261117160705_pass_admin_customization_v2.sql",
+        "supabase/migrations/20261117171110_pass_commercial_components.sql",
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql",
+        "supabase/sql/proposals/pass_catalog_internal_codes_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass.catalog",
+        "pass.catalog_item_option_groups",
+        "pass.catalog_item_options",
+        "pass.catalog_item_presentation",
+        "pass.catalog_items",
+        "pass.commercial_components",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.commercial_option_allowed",
+        "pass_private.commercial_selection_capacity",
+        "pass_private.new_catalog_internal_code",
+        "pass_private.validate_commercial_asset"
+      ],
+      "state": "MATCH_AFTER_VERSIONED_CONFLICT_PATCH"
+    },
+    {
+      "name": "pass_private.save_template",
+      "args": "p_site uuid, p_id uuid, p_expected timestamp with time zone, p_name text, p_description text, p_active boolean, p_groups uuid[]",
+      "ddl_md5": "7525b738427206bbbeedf2517de463bf",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql",
+        "supabase/sql/proposals/pass_duplicate_template_codes_v1.sql",
+        "supabase/sql/proposals/pass_template_draft_origin_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass.catalog",
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_item_option_groups",
+        "pass.catalog_item_options",
+        "pass.catalog_items",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.commercial_option_allowed",
+        "pass_private.commercial_selection_capacity",
+        "pass_private.new_catalog_internal_code"
+      ],
+      "state": "MATCH_AFTER_VERSIONED_CONFLICT_PATCH"
+    },
+    {
+      "name": "pass_private.save_template_assignment",
+      "args": "p_item uuid, p_template uuid, p_expected timestamp with time zone, p_active boolean",
+      "ddl_md5": "98503037f02f60b4c244786f3e8aa9a4",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "candidates": [
+        "supabase/sql/proposals/pass_customization_granular_guards_v1.sql"
+      ],
+      "lexical_refs": [
+        "auth.uid",
+        "pass.audit_events",
+        "pass.catalog",
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_items",
+        "pass.sites",
+        "pass.staff_global_roles",
+        "pass_private.access_shadow_can",
+        "pass_private.template_assignment_allowed",
+        "pass_private.template_link_cycle"
+      ],
+      "state": "MATCH_AFTER_VERSIONED_CONFLICT_PATCH"
+    },
+    {
+      "name": "pass_private.template_assignment_allowed",
+      "args": "p_item uuid, p_template uuid",
+      "ddl_md5": "1a291e762f0ec80c8e1ef986fc602bb3",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [
+        "supabase/sql/proposals/pass_template_draft_origin_v1.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/sql/proposals/pass_template_draft_origin_v1.sql"
+      ],
+      "lexical_refs": [
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_item_option_groups",
+        "pass.catalog_item_options",
+        "pass.catalog_items",
+        "pass_private.commercial_option_allowed",
+        "pass_private.commercial_selection_capacity"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "pass_private.template_link_cycle",
+      "args": "p_site uuid",
+      "ddl_md5": "1b8d188e29e92166abf35891b83638b8",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass.catalog_item_customization_template_assignments",
+        "pass.catalog_item_customization_template_groups",
+        "pass.catalog_item_customization_templates",
+        "pass.catalog_item_option_groups",
+        "pass.catalog_item_options",
+        "pass.catalog_items"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "public.pass_delete_unused_template",
+      "args": "p_site uuid, p_id uuid, p_expected timestamp with time zone",
+      "ddl_md5": "b496c3010261281fc8c8501bd01bbd6c",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/sql/proposals/pass_delete_unused_template_v1.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/sql/proposals/pass_delete_unused_template_v1.sql"
+      ],
+      "lexical_refs": [
+        "pass_private.delete_unused_template"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "public.pass_list_template_compatibility",
+      "args": "p_item uuid",
+      "ddl_md5": "32d62e4c0f89526ea98265dbdb1611d4",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass_private.list_template_compatibility"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "public.pass_save_commercial_component",
+      "args": "p_site_id uuid, p_component_id uuid, p_expected_updated_at timestamp with time zone, p_name text, p_available boolean",
+      "ddl_md5": "effef6dc3843bd54aa39576e793e53a0",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "lexical_refs": [
+        "pass_private.save_commercial_component"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "public.pass_save_item_component",
+      "args": "p_item_id uuid, p_component_id uuid, p_expected_updated_at timestamp with time zone, p_included boolean, p_remove boolean, p_add boolean",
+      "ddl_md5": "2911d371d9d0f90bf6342f31822196d3",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/migrations/20261117171110_pass_commercial_components.sql"
+      ],
+      "lexical_refs": [
+        "pass_private.save_item_component"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "public.pass_save_product_customization",
+      "args": "p_item_id uuid, p_entity text, p_id uuid, p_group_id uuid, p_expected_updated_at timestamp with time zone, p_fields jsonb",
+      "ddl_md5": "dca80d8a73c49f0c728830d131930136",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [
+        "supabase/migrations/20261117160705_pass_admin_customization_v2.sql"
+      ],
+      "conflict_patch_matches": [],
+      "candidates": [
+        "supabase/migrations/20261117160705_pass_admin_customization_v2.sql"
+      ],
+      "lexical_refs": [
+        "pass_private.save_product_customization"
+      ],
+      "state": "BODY_MATCH"
+    },
+    {
+      "name": "public.pass_save_template",
+      "args": "p_site uuid, p_id uuid, p_expected timestamp with time zone, p_name text, p_description text, p_active boolean, p_groups uuid[]",
+      "ddl_md5": "81910948ad122804d84df718ff61e1a2",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass_private.save_template"
+      ],
+      "state": "UNRESOLVED"
+    },
+    {
+      "name": "public.pass_save_template_assignment",
+      "args": "p_item uuid, p_template uuid, p_expected timestamp with time zone, p_active boolean",
+      "ddl_md5": "a0288d7e5af62285cc3f450faa1e0332",
+      "definer": false,
+      "anon_exec": false,
+      "auth_exec": true,
+      "exact": [],
+      "conflict_patch_matches": [],
+      "candidates": [],
+      "lexical_refs": [
+        "pass_private.save_template_assignment"
+      ],
+      "state": "UNRESOLVED"
+    }
+  ]
+}
