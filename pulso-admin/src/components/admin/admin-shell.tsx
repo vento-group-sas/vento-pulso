@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {useEffect,useState,type ReactNode} from "react";
+import {useSyncExternalStore,type ReactNode} from "react";
+import {subscribeSidebar,readSidebar,serverSidebar,writeSidebar} from "@/lib/admin/sidebar-preference";
 import type {ActiveSection,NavGroup} from "@/lib/admin/navigation";
 import {AdminIcon} from "./admin-icon";
 export type {ActiveSection} from "@/lib/admin/navigation";
@@ -10,12 +11,8 @@ export type {ActiveSection} from "@/lib/admin/navigation";
 // The caller supplies verified local capabilities and only implemented destinations.
 // Do not mount this shell until local authentication and authorization are connected.
 export function AdminShell({activeSection,userEmail,canManage,navigation,siteName,homeHref="/",children}:{activeSection:ActiveSection;userEmail:string;canManage:boolean;navigation:NavGroup[];siteName?:string;homeHref?:string;children:ReactNode}) {
- const [collapsed,setCollapsed]=useState(false);
- useEffect(()=>{try{setCollapsed(localStorage.getItem("pulso-admin-sidebar")==="collapsed");}catch{}},[]);
- function toggleSidebar(){
-  const next=!collapsed;setCollapsed(next);
-  try{localStorage.setItem("pulso-admin-sidebar",next?"collapsed":"expanded");}catch{}
- }
+ const collapsed=useSyncExternalStore(subscribeSidebar,readSidebar,serverSidebar);
+ function toggleSidebar(){writeSidebar(!readSidebar());}
  return <div className="admin-layout" data-sidebar={collapsed?"collapsed":"expanded"}>
    <a href="#main-content" className="admin-skip-link">Ir al contenido</a>
    <aside className="admin-sidebar">

@@ -29,3 +29,9 @@
 - Configuración raíz excluye el subproyecto del typecheck/lint propios; el VENTO Required Gate conserva pruebas originales y añade npm ci, lint, typecheck, build y audit alto de Admin. No se ha ejecutado CI aún. No declarar E01 cerrado hasta corregir resultados y realizar revisión visual.
 - Dependencias recuperadas de Pass; Next 16.5.0 candidato estable detectado, confirmar dist-tags oficiales, compatibilidad y avisos antes de cerrar E01. No fabricar lockfile. No despliegue.
 - Próximo: verificar CI, resolver actualización de ambos proyectos en entorno con npm, completar E02 con sistema de usuarios local y navegación por capacidad real.
+
+## E01 — diagnóstico y corrección de CI (2026-12-04)
+
+- Run 47393108109, job 145251430258, SHA f02fe4f8efe81db52c531ebd0324fc823e4122dd: npm ci raíz y Admin aprobados; 42/42 pruebas de consumidor aprobadas, TREQ aprobado. Lint Admin falló en react-hooks/set-state-in-effect en sidebar; typecheck/build/audit quedaron sin ejecutar. npm ci informó 10 vulnerabilidades raíz (8 moderadas, 1 alta, 1 crítica), 1 crítica Admin y ESLint 9 fuera de soporte. No se considera E01 aprobado.
+- Se reemplaza setState en effect por useSyncExternalStore con patrón de preferencias de Pass, aislamiento de clave, fallback en memoria, snapshot SSR y suscripción de almacenamiento. Tests de persistencia, aislamiento, sincronización y fallback incorporados; resultados pendientes.
+- CI conserva gate y pruebas anteriores; ejecuta lint/typecheck/build/auditorías de forma independiente incluso si otro paso falla, sin continue-on-error. También informa versiones estables y compatibilidad desde npm. No se ha aplicado actualización de lockfile: DNS npm local sigue EAI_AGAIN. No ocultar vulnerabilidades ni usar --force. Revisar resultados y generar lockfiles reales antes de cerrar E01; no montar Auth ni desplegar.

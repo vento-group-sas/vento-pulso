@@ -100,16 +100,42 @@ jobs:
         if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
         run: npm --prefix pulso-admin ci
 
-      - name: Check Pulso Admin
-        if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
-        run: |
-          npm --prefix pulso-admin run lint
-          npm --prefix pulso-admin run typecheck
-          npm --prefix pulso-admin run build
+      - name: Test Pulso Admin preferences
+        if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: node --test pulso-admin/tests/sidebar-preference.test.mjs
+
+      - name: Lint Pulso Admin
+        if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: npm --prefix pulso-admin run lint
+
+      - name: Typecheck Pulso Admin
+        if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: npm --prefix pulso-admin run typecheck
+
+      - name: Build Pulso Admin
+        if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}
+        run: npm --prefix pulso-admin run build
 
       - name: Audit Pulso Admin dependencies
-        if: ${{ hashFiles('pulso-admin/package-lock.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('pulso-admin/package-lock.json') != '' }}
         run: npm --prefix pulso-admin audit --audit-level=high
+
+      - name: Audit POS dependencies
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high
+
+      - name: Inspect stable dependency versions and compatibility
+        if: ${{ !cancelled() }}
+        run: |
+          npm view next@latest version engines peerDependencies --json
+          npm view eslint-config-next@latest version peerDependencies --json
+          npm view eslint@latest version engines --json
+          npm view react@latest version --json
+          npm view react-dom@latest version peerDependencies --json
+          npm view typescript@latest version --json
+          npm view @supabase/ssr@latest version peerDependencies --json
+          npm view @supabase/supabase-js@latest version engines --json
+          npm view tailwindcss@latest version --json
 
   treq:
     name: Integridad y declaraci├│n TREQ
