@@ -1,0 +1,70 @@
+# AGENTS.md — Vento Pulso
+
+## 1. Regla fundamental: REUTILIZAR, NO RECONSTRUIR
+
+La independización de Pulso sigue la misma regla que Vento Pass: **REUTILIZAR LO QUE YA EXISTE. NO VOLVER A HACERLO DESDE CERO.**
+
+Independizar significa extraer, conservar, adaptar y mejorar el trabajo existente. Esta regla aplica a frontend, backend, base de datos, migraciones, seguridad, lógica de negocio, pruebas y documentación.
+
+Antes de implementar cualquier funcionalidad relevante, inspeccionar el código vigente de Pulso, Vento OS original, Vento Pass (especialmente Pass Admin) y las aplicaciones relacionadas cuando corresponda. Revisar las ramas pertinentes, no solamente main. Identificar implementaciones reales, dependencias y estado. Si falta acceso a una fuente necesaria, documentar el bloqueo antes de decidir una reconstrucción.
+
+Orden obligatorio de evaluación:
+
+1. **Reutilización directa:** copiar o extraer la implementación existente cuando cumple el requerimiento.
+2. **Reutilización con adaptación:** conservar la lógica y componentes útiles; ajustar únicamente lo necesario al dominio e independencia de Pulso.
+3. **Refactorización:** mejorar problemas demostrados de arquitectura, seguridad, rendimiento o mantenibilidad, preservando el comportamiento útil.
+4. **Desarrollo nuevo:** únicamente si no existe una solución aprovechable o reutilizarla tiene inconvenientes técnicos o funcionales demostrables. Documentar la justificación antes de proceder.
+
+Aplicar criterio técnico: no copiar código obsoleto, inseguro, incompatible o ajeno al dominio indiscriminadamente. Tampoco utilizar preferencias personales, diferencias cosméticas o comodidad como excusa para reescribir. No eliminar, simplificar ni sustituir funcionalidades existentes sin evaluar dependencias, datos, comportamiento y regresiones.
+
+## 2. Vento Pass Admin: referencia obligatoria
+
+Pass Admin será la referencia visual, funcional y arquitectónica de Pulso Admin. Reutilizar sus componentes reales siempre que sea conveniente, en lugar de crear imitaciones desde cero.
+
+- Conservar layout, navegación, jerarquía, tipografía, espaciados, estilos, componentes, formularios, tablas, filtros, modales, estados de carga, vacíos, errores, notificaciones y comportamiento responsivo.
+- Reutilizar patrones compatibles de autenticación, rutas, acceso a datos, validación, seguridad y manejo de errores.
+- Adaptar marca, navegación y módulos específicos sin perder coherencia visual y funcional.
+- Auditar el catálogo de Pass (colecciones, categorías, productos, variantes y personalizaciones según existan) antes de implementar equivalentes; conservar lo aplicable y justificar las diferencias por canal. No introducir inventarios o insumos como requisito del catálogo comercial sin decisión explícita de alcance.
+- Recuperar prioritariamente del Pulso existente y Vento OS la operación de salón, pedidos, POS, caja, scanner y demás módulos propios implementados.
+
+Pass Admin es referencia para la interfaz administrativa; la interfaz operativa del POS debe responder a sus necesidades particulares y aprovechar el trabajo existente.
+
+## 3. Gestión de usuarios: misma funcionalidad que Pass Admin
+
+La gestión de usuarios de Pulso Admin debe ser **la misma que la de Vento Pass Admin**, reutilizando sus implementaciones y patrones tanto de frontend como de backend. No crear otro sistema de usuarios distinto.
+
+- Auditar la versión vigente de Pass Admin y reproducir fielmente sus flujos y capacidades comprobados: creación/invitación, edición, activación/desactivación, perfiles, organizaciones, sedes, roles, permisos y auditoría, según estén implementados.
+- Mantener semántica, experiencia, estados, validaciones, modelo de identidad, membresías y contratos compatibles. Reutilizar las pruebas pertinentes.
+- Los roles y permisos específicos del negocio serán propios de Pulso, pero su mecanismo de administración debe conservar el mismo estándar. Adaptar y validar RLS y autorización en servidor, sin copiar políticas indiscriminadamente.
+- Preparar la integración con Ánima utilizando el mismo contrato de identidad y vinculación para Pass y Pulso. No inventar un contrato diferente por aplicación ni anticipar contratos no verificados. Distinguir identidad, membresías y autorización local.
+- Mantener datos e identidad locales suficientes para operar sin Ánima. No compartir credenciales, secretos, tokens o identificadores internos de autenticación como sustituto de un contrato explícito de identidad.
+- Justificar y documentar cualquier desviación de Pass antes de ejecutarla. No presentar como equivalente una funcionalidad que pierde capacidades de la referencia.
+
+## 4. Independencia e integraciones
+
+Pulso debe conservar independencia operativa, de despliegue y de datos, siguiendo el criterio de Pass. Reutilizar código no significa depender de otra aplicación durante la ejecución.
+
+- Backend y datos propios; integraciones explícitas, opcionales y versionadas con Pass y Ánima.
+- No acceder directamente a bases de datos ajenas para resolver operaciones esenciales ni crear dependencias obligatorias de sus servicios.
+- Copiar y adaptar con criterio. Considerar paquetes comunes versionados solo cuando exista beneficio probado y no compliquen la independización. No introducir infraestructura compartida obligatoria por defecto.
+- Preparar contratos compatibles para catálogo, pedidos, fidelización e identidad laboral donde corresponda, sin duplicar innecesariamente responsabilidades de Pass o Ánima.
+- Proteger operaciones monetarias, autorización por organización/sede, trazabilidad e historial; prevenir duplicados en integraciones.
+
+## 5. Procedimiento obligatorio de desarrollo
+
+Antes de desarrollar una funcionalidad relevante, registrar en el plan, documentación técnica o PR:
+
+| Elemento | Información requerida |
+| --- | --- |
+| Funcionalidad | Necesidad y comportamiento que debe conservarse |
+| Fuente | Repositorio, rama/commit y rutas concretas de implementación existente |
+| Decisión | Reutilización directa, adaptación, refactorización o desarrollo nuevo |
+| Justificación | Motivo de la estrategia y diferencias necesarias |
+| Impacto | Dependencias, migraciones, seguridad, datos y compatibilidad |
+| Validación | Pruebas, paridad funcional y prevención de regresiones |
+
+Para iniciar la independización: auditar primero Pulso, Vento OS y Pass Admin; elaborar una matriz de reutilización basada en evidencia; extraer y adaptar módulos existentes; construir únicamente capacidades faltantes. No iniciar un scaffold que sustituya la aplicación existente sin justificación.
+
+Conservar el trabajo y cambios existentes. No realizar migraciones destructivas, retirar módulos, sustituir arquitecturas o introducir dependencias obligatorias sin decisión explícita y estrategia de compatibilidad. Ejecutar las comprobaciones pertinentes y comunicar pruebas no ejecutadas, bloqueos y riesgos.
+
+**Prioridad: conservar el trabajo realizado, mantener coherencia con Pass Admin y preparar una integración limpia y compatible con Ánima sin sacrificar la independencia de Pulso.**
