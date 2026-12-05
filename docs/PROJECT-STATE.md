@@ -111,3 +111,7 @@
 - Componente compartido AuthFrame con logo real, panel editorial, tarjeta responsive, paso, estados, formularios y controles de visibilidad/confirmación, pending y foco. Recuperación, invitación y contraseña utilizan el mismo diseño. Sin nuevos paquetes, migraciones ni cambios en permisos. Prueba de contrato ajustada. Pendiente build y aceptación visual local, guardado y prueba de inicio/revocación. No enviar otro correo a la misma cuenta si ya aceptó.
 
 - E02.5c segundo incremento: login usa AuthFrame, mensaje condicional tras cambio de contraseña y mostrar/ocultar; Accesos reutiliza NavigationCard, resumen de conteos reales (no personas únicas), iconos, estados textuales y fechas Colombia, formulario de invitación coherente. No se cambian RPC, permisos, correo ni esquema. Validar móvil/escritorio y flujo local; no se han ejecutado tests/build de estos dos commits. Pendiente versionar quinta migración original si el titular aún no la publicó.
+
+## Sincronización de rama compartida
+
+- Reemplazado flujo --ff-only por rebase local; mantener ambos trabajos, no reescribir historia remota. Configuración por clon pull.rebase=true, pull.ff=true, rebase.autoStash=true, rerere.enabled=true. Comprobar resultado antes de ejecutar validaciones. El titular reportó 18 tests y lint/typecheck/build aprobados después de pull fallido: esos resultados corresponden a la copia anterior y no validan el rediseño. La configuración local debe realizarla el titular; no se eliminaron commits ni archivos. Los conflictos reales requieren revisión.
