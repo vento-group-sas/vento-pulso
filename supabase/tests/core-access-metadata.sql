@@ -17,7 +17,13 @@ begin
     if has_function_privilege('anon',f,'EXECUTE') or not has_function_privilege('authenticated',f,'EXECUTE') then raise exception 'Unexpected RPC grant: %',f; end if;
     if exists(select 1 from pg_proc where oid=to_regprocedure(f) and prosecdef) then raise exception 'RPC must be invoker: %',f; end if;
   end loop;
-  if has_function_privilege('anon','pulso_private.current_staff_identity_valid()','EXECUTE') then raise exception 'Unexpected eligibility helper grant'; end if;
+  if has_function_privilege('anon','pulso_private.current_staff_identity_valid()','EXECUTE') or not has_function_privilege('authenticated','pulso_private.current_staff_identity_valid()','EXECUTE') then raise exception 'Unexpected eligibility helper grant'; end if;
+  if not exists (
+    select 1 from pg_proc where oid=to_regprocedure('pulso_private.current_staff_identity_valid()') and prosecdef
+      and 'search_path=""'=any(proconfig)
+  ) then raise exception 'Eligibility helper must be definer with empty search_path'; end if;
+  if has_schema_privilege('anon','pulso','USAGE') or has_schema_privilege('anon','pulso_private','USAGE') then raise exception 'Unexpected anon schema usage'; end if;
+  if not has_schema_privilege('authenticated','pulso','USAGE') or not has_schema_privilege('authenticated','pulso_private','USAGE') then raise exception 'Missing invoker schema usage'; end if;
   if has_table_privilege('authenticated','pulso.audit_events','SELECT') then raise exception 'Unexpected audit read'; end if;
 end;
 $$;
