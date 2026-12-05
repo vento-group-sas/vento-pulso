@@ -369,3 +369,7 @@ a.catalog-page-control:hover { background:var(--vento-accent-wash); color:var(--
 .pulso-auth-link:focus-visible,.pulso-password-toggle:focus-visible{outline:2px solid var(--vento-accent);outline-offset:2px;border-radius:6px}
 @media(max-width:800px){.pulso-auth{grid-template-columns:1fr}.pulso-auth-brand{padding:24px;gap:16px;border-right:0;border-bottom:1px solid var(--vento-accent-line)}.pulso-auth-editorial,.pulso-auth-footer{display:none}.pulso-auth-content{padding:28px 18px 40px;justify-content:flex-start}.pulso-auth-card{max-width:490px}}
 @media(prefers-reduced-motion:reduce){.pulso-auth *{transition:none!important}}
+
+.pulso-access-status{display:inline-flex;align-items:center;align-self:center;border:1px solid var(--vento-line);border-radius:999px;padding:4px 10px;background:var(--vento-canvas);color:#514d48;font-size:11px;font-weight:600;line-height:1.5}
+.pulso-access-status.confirmed{background:#edf7f1;color:#24583c;border-color:#cde6d6}
+.pulso-access-status.review{background:#fff7e7;color:#805616;border-color:#eadab8}

@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import {AdminIcon} from "@/components/admin/admin-icon";
 
 // Shared visual system for all authentication journeys; matches Pulso email and Admin.
-export function AuthFrame({eyebrow,title,description,children,step,backHref="/login"}:{eyebrow:string;title:string;description:string;children:ReactNode;step?:1|2;backHref?:string}){
+export function AuthFrame({eyebrow,title,description,children,step,backHref="/login"}:{eyebrow:string;title:string;description:string;children:ReactNode;step?:1|2;backHref?:string|null}){
  return <main className="pulso-auth">
   <aside className="pulso-auth-brand">
    <div className="pulso-auth-identity"><Image src="/pulso.svg" width={66} height={54} alt="" priority/><div><p className="text-xl font-semibold tracking-tight">Vento Pulso</p><p className="vento-eyebrow mt-1">Centro de operaciones</p></div></div>
@@ -25,7 +25,7 @@ export function AuthFrame({eyebrow,title,description,children,step,backHref="/lo
     <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-neutral-950 sm:text-4xl">{title}</h1>
     <p className="mt-3 text-sm leading-6 text-neutral-600">{description}</p>
     <div className="mt-7">{children}</div>
-    <div className="mt-7 border-t border-neutral-200 pt-5"><Link href={backHref} className="pulso-auth-link"><AdminIcon section="back" size={16}/> Volver al inicio de sesión</Link></div>
+    {backHref&&<div className="mt-7 border-t border-neutral-200 pt-5"><Link href={backHref} className="pulso-auth-link"><AdminIcon section="back" size={16}/> Volver al inicio de sesión</Link></div>}
    </div>
    <p className="mt-5 text-center text-xs leading-5 text-neutral-500">Vento Pulso · Uso exclusivo del equipo autorizado.</p>
   </section>
