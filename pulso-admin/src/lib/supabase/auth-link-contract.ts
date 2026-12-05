@@ -12,7 +12,7 @@ export function readAuthToken(value:unknown,type:unknown,expected:"invite"|"reco
  return typeof value==="string"&&value.length>0&&value.length<=512&&/^[A-Za-z0-9_-]+$/.test(value)&&type===expected?value:null;
 }
 export function validPassword(password:unknown,confirmation:unknown):password is string{
- return typeof password==="string"&&password.length>=12&&password.length<=128&&password===confirmation;
+ return typeof password==="string"&&password.length>0&&password.length<=128&&password===confirmation;
 }
 export function parseRecoveryEmail(value:unknown):string|null{
  if(typeof value!=="string")return null;

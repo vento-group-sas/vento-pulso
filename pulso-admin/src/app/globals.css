@@ -339,3 +339,33 @@ a.catalog-page-control:hover { background:var(--vento-accent-wash); color:var(--
  .tariff-map-overlay { animation: tariff-map-overlay-in 180ms ease-out both; }
  .tariff-map-dialog[open] { animation: tariff-map-dialog-in 200ms ease-out both; }
 }
+
+/* Shared Pulso authentication experience — no external assets or gradients. */
+.pulso-auth{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0, 1.06fr);min-height:100dvh;background:var(--vento-paper)}
+.pulso-auth-brand{display:flex;flex-direction:column;justify-content:space-between;gap:48px;padding:clamp(28px,5vw,76px);background:var(--vento-accent-wash);border-right:1px solid var(--vento-accent-line)}
+.pulso-auth-identity{display:flex;align-items:center;gap:16px}
+.pulso-auth-identity img{object-fit:contain;flex-shrink:0}
+.pulso-auth-editorial{max-width:560px}
+.pulso-auth-rule{width:56px;height:3px;background:var(--vento-accent);margin:22px 0 26px}
+.pulso-auth-editorial .pulso-auth-note{margin-top:40px;max-width:350px;background:white}
+.pulso-auth-footer{font-size:10px;letter-spacing:.16em;color:var(--vento-muted)}
+.pulso-auth-content{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(20px,5vw,80px);min-width:0}
+.pulso-auth-card{width:100%;max-width:490px;border:1px solid var(--vento-line);border-radius:20px;padding:clamp(22px,4vw,44px);background:white;box-shadow:var(--vento-card-shadow)}
+.pulso-auth-card-top{display:flex;align-items:center;gap:12px}
+.pulso-auth-symbol{display:grid;place-items:center;width:48px;height:48px;background:var(--vento-accent-wash);color:var(--vento-accent-dark);border-radius:12px}
+.pulso-auth-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.pulso-auth-steps span{font-size:11px;font-weight:600;color:#706b67;border-top:3px solid var(--vento-line);padding-top:8px}
+.pulso-auth-steps .current{color:var(--vento-accent-dark);border-color:var(--vento-accent)}
+.pulso-auth-steps .complete{color:var(--vento-accent-dark);border-color:var(--vento-accent-line)}
+.pulso-auth-note{display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--vento-accent-wash);border:1px solid var(--vento-accent-line);border-radius:12px;color:var(--vento-accent-dark);font-size:13px}
+.pulso-auth-account{padding:15px 17px;border:1px solid var(--vento-line);border-radius:12px;background:var(--vento-canvas);margin-bottom:24px}
+.pulso-auth-label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--vento-ink)}
+.pulso-auth-alert{padding:14px 16px;border:1px solid var(--vento-line);background:var(--vento-canvas);border-radius:12px;font-size:13px;line-height:1.65}
+.pulso-auth-submit{border-radius:12px;min-height:48px}
+.pulso-auth-link{display:inline-flex;align-items:center;gap:8px;color:var(--vento-accent-dark);font-size:13px;font-weight:600;min-height:44px}
+.pulso-password-field{position:relative}
+.pulso-password-field input{padding-right:90px}
+.pulso-password-toggle{position:absolute;right:5px;top:0;bottom:0;padding:0 12px;min-width:70px;color:var(--vento-accent-dark);font-size:12px;font-weight:600}
+.pulso-auth-link:focus-visible,.pulso-password-toggle:focus-visible{outline:2px solid var(--vento-accent);outline-offset:2px;border-radius:6px}
+@media(max-width:800px){.pulso-auth{grid-template-columns:1fr}.pulso-auth-brand{padding:24px;gap:16px;border-right:0;border-bottom:1px solid var(--vento-accent-line)}.pulso-auth-editorial,.pulso-auth-footer{display:none}.pulso-auth-content{padding:28px 18px 40px;justify-content:flex-start}.pulso-auth-card{max-width:490px}}
+@media(prefers-reduced-motion:reduce){.pulso-auth *{transition:none!important}}

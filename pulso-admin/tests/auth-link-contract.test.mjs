@@ -13,7 +13,10 @@ test("reject mismatched or malformed token types",()=>{
 });
 test("password confirmation and bounds",()=>{
  assert.equal(validPassword("abcdefghijkl","abcdefghijkl"),true);
- assert.equal(validPassword("short","short"),false);
+ // Auth enforces project-specific minimum/strength, not this transport contract.
+ assert.equal(validPassword("short","short"),true);
+ assert.equal(validPassword("",""),false);
+ assert.equal(validPassword("sixsix","sixsix"),true);
  assert.equal(validPassword("a".repeat(129),"a".repeat(129)),false);
  assert.equal(validPassword("abcdefghijkl","abcdefghijkl2"),false);
 });

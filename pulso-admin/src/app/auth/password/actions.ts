@@ -12,7 +12,9 @@ export async function savePassword(form:FormData){
   const {data:{user},error:identityError}=await client.auth.getUser();
   if(!identityError&&user&&user.id===form.get("account")){
    const {error}=await client.auth.updateUser({password});
-   if(!error){
+   if(error?.code==="weak_password")outcome="weak";
+   else if(error?.code==="same_password")outcome="same";
+   else if(!error){
     outcome="saved";
     // Revoke other sessions following a password change. Report partial
     // completion separately if sign-out cannot be confirmed.
@@ -23,5 +25,6 @@ export async function savePassword(form:FormData){
  }catch{/* Preserve outcome if password was already confirmed. */}
  if(outcome==="updated")redirect("/login?password=updated");
  if(outcome==="saved")redirect("/auth/password?error=signout");
+ if(outcome==="weak"||outcome==="same")redirect("/auth/password?error="+outcome);
  redirect("/auth/password?error=failed");
 }
