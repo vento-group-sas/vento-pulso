@@ -3,3 +3,9 @@
 export type ActiveSection = "overview"|"customers"|"catalog"|"settings"|"orders"|"availability"|"promotions"|"benefits"|"loyalty"|"access";
 export type NavEntry = {section:ActiveSection;href:string;label:string;description:string};
 export type NavGroup = {title:string;entries:NavEntry[]};
+
+export function adminNavigation(canManage:boolean):NavGroup[]{
+ const groups:NavGroup[]=[{title:"",entries:[{section:"overview",href:"/",label:"Inicio",description:"Centro de operaciones."}]}];
+ if(canManage)groups.push({title:"Sistema",entries:[{section:"access",href:"/access",label:"Accesos",description:"Consulta las asignaciones de las cuentas internas."}]});
+ return groups;
+}

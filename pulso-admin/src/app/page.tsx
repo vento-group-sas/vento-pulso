@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { AccessState } from "@/components/admin/access-state";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminHeader } from "@/components/admin/admin-header";
+import { NavigationCard } from "@/components/admin/navigation-card";
+import { adminNavigation } from "@/lib/admin/navigation";
 import { DataState } from "@/components/admin/data-state";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAdminAccess } from "@/lib/admin/access";
@@ -15,10 +17,10 @@ export default async function Home() {
   if (!member) return <AccessState />;
   return (
     <AdminShell activeSection="overview" userEmail={user.email ?? "Mi cuenta"} canManage={canManage}
-      navigation={[{ title: "", entries: [{ section: "overview", href: "/", label: "Inicio", description: "Centro de operaciones." }] }]}>
+      navigation={adminNavigation(canManage)}>
       <AdminHeader eyebrow="Vento Pulso" title="Centro de operaciones" description="Administra las operaciones de tu negocio." />
       <div className="mt-6">
-        <DataState title="No hay módulos disponibles" description="Las secciones autorizadas aparecerán aquí cuando estén disponibles para tu cuenta." />
+        {canManage ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><NavigationCard href="/access" icon="access" heading="h2" title="Accesos" description="Consulta las asignaciones de roles globales y por sede."/></div> : <DataState title="No hay módulos disponibles" description="Las secciones autorizadas aparecerán aquí cuando estén disponibles para tu cuenta." />}
       </div>
     </AdminShell>
   );
