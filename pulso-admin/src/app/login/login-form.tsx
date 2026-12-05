@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "./actions";
 
@@ -40,7 +41,7 @@ export function LoginForm({ available }: { available: boolean }) {
               {busy ? "Ingresando..." : "Iniciar sesión"} <span aria-hidden>→</span>
             </button>
           </form>
-          <p className="mt-5 text-sm text-neutral-600">Si necesitas recuperar tu acceso, contacta con la administración.</p>
+          <Link href="/auth/forgot-password" className="mt-5 inline-block text-sm underline">¿Olvidaste tu contraseña?</Link>
           {state.message && <p role="alert" className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm leading-6 text-neutral-600">{state.message}</p>}
           <p className="mt-10 text-[10px] leading-5 text-neutral-400">Solo las cuentas con un acceso interno activo en Pulso pueden entrar. Iniciar sesión no otorga permisos por sí solo.</p>
         </div>
