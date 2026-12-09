@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {decodeSites,parseSiteDetails,parseSiteActivation} from '../src/lib/admin/site-contract.ts';
+const id='aabbccdd-1234-4000-8000-123456789abc';
+const base={site:'',request:id,revision:'',name:'  Sede Central  ',type:'Café',address:'',latitude:'',longitude:''};
+const form=(data)=>{const f=new FormData();for(const [k,v] of Object.entries(data))f.set(k,v);return f;};
+test('create normalizes details and never accepts activation',()=>{const r=parseSiteDetails(form({...base,active:'true'}));assert.equal(r.p_name,'Sede Central');assert.equal(r.p_request,id);assert.equal(r.p_latitude,null);assert.equal('p_active' in r,false);});
+test('reject malformed requests, names and coordinates',()=>{for(const changes of [{request:''},{name:' '},{name:'a'.repeat(121)},{latitude:'91',longitude:'2'},{latitude:'2'},{latitude:'NaN',longitude:'3'},{longitude:'1e2',latitude:'3'}])assert.equal(parseSiteDetails(form({...base,...changes})),null);});
+test('edit requires revision and no creation token',()=>{assert.equal(parseSiteDetails(form({...base,site:id,revision:'3',request:''})).p_expected_revision,3);assert.equal(parseSiteDetails(form({...base,site:id,revision:'3'})),null);});
+test('activation requires explicit confirmation and exact state',()=>{assert.equal(parseSiteActivation(form({site:id,revision:'1',active:'true'})),null);assert.equal(parseSiteActivation(form({site:id,revision:'1',active:'true',confirm:'on'})).p_active,true);});
+test('list rejects invalid or duplicate records',()=>{const s={id,name:'Sede',type:null,address:null,latitude:null,longitude:null,is_active:false,revision:1};assert.deepEqual(decodeSites([s]),[s]);assert.equal(decodeSites([s,s]),null);assert.equal(decodeSites([{...s,latitude:4}]),null);assert.equal(decodeSites([{...s,revision:0}]),null);assert.deepEqual(decodeSites([]),[]);});

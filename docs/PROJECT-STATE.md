@@ -8,10 +8,10 @@ Actualizado: 2026-12-09. Rama: feat/pulso-admin-foundation. Main protegido.
 - Diseño Admin aprobado por titular: base neutra, botones negros, acento azul pastel, logo oficial.
 
 ## Actual — E02.6: sedes y cierre de identidad
-- Base publicada anterior: f4b7e5ed2c70d70b70612214da5d0d351bcb9618. El intento anterior de sedes se interrumpió antes de publicar; sus 25 tests y prueba SQL reportados no certifican código recuperado. Reconstruir o recuperar y volver a validar.
-- Reutilizar configuración de sedes de Pass (fe7d635d8db0e62938748ee6e5c9233835f3988d; propuesta pass_site_configuration_guards_v1.sql y smoke scripts/pass-security/pass-site-satellite-smoke.sql) adaptada a pulso.sites existente. No copiar puntos, satélites ni reglas exclusivas de Pass.
-- Alcance inmediato: listar, crear, editar, activar/desactivar sedes; identidad estable, validación servidor, concurrencia, auditoría, impedir desactivación con asignaciones activas; UI con componentes existentes. Sin borrado físico. Revisar dependencias antes de implementar.
-- Pendiente: publicar incremento, pruebas unitarias y SQL aisladas, lint/typecheck/build, migración nueva aplicada por titular y validación visual/funcional DEV. Verificar historial de migraciones local/remoto (quinta migración puede faltar en Git).
+- Sedes: incremento implementado sobre 6bd4f762. Reutiliza configuración Pass (fe7d635d; pass_site_configuration_guards_v1.sql y settings/site-configuration.tsx), componentes Admin y asignaciones Pulso existentes. No importa puntos ni satélites.
+- Listado, creación inactiva, detalle, edición y confirmación de estado en /sites; nombre, tipo, dirección y coordenadas opcionales en pareja. Código automático inmutable, solicitud idempotente, revisión optimista, auditoría, roles owner/admin con identidad y sesión vigentes; bloqueo de desactivación con asignaciones activas. Sin borrado.
+- SQL pendiente de aplicación: supabase/sql/proposals/pulso_sites_v1.sql; cinco migraciones previas presentes en Git. Titular genera nueva migración y aplica en Pulso DEV, no editar anteriores.
+- Validación local del incremento: Node 24.22.3, npm ci, 23 tests Admin, lint/typecheck/build y audit 0 vulnerabilidades; SQL PGlite aislado con Auth simulado (creación, reintento, edición, conflicto, activación, coordenadas, asignaciones, actor bloqueado y anon), rollback sin sedes. Pendiente validar navegador y flujo completo con Supabase DEV real.
 - Cierre identidad: probar cuenta invitada, asignación/revocación, denegaciones, recuperación y salida; roles personalizados/capacidades y selección de sede autorizada por sesión/pestaña. G1/G2/G3 no cerrados.
 - DEV propio: ojiplaftmgmuiixscnzf; Admin localhost:3001. SMTP y plantillas configurados por titular. No modificar credenciales ni Auth remoto. INFO auditoría sin política intencional; WARN protección contraseñas filtradas pendiente según plan. ESLint 9 retenido por incompatibilidad de plugins; revisar sin forzar.
 
