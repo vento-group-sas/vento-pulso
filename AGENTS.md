@@ -154,3 +154,5 @@ Fuente revisada: [AGENTS.md de Pass, commit 6069b0e](https://github.com/carlosib
 ### 7.6. Registro compacto (decisión del titular 2026-12-09)
 
 - Mantener docs/PROJECT-STATE.md como único registro vivo: etapas completadas y futuras en resumen mínimo; detallar exclusivamente etapa actual, pruebas, bloqueos y siguiente acción. Al cerrar, condensar; Git conserva historial. Conservar decisiones críticas y referencias a planes existentes, sin duplicar auditorías ni acumular bitácoras cronológicas. No eliminar evidencia histórica ni gates.
+
+- Al finalizar cada incremento, indicar al titular la acción exacta que debe ejecutar (comandos completos, resultados/capturas requeridos y siguiente paso). Si no hace falta su intervención, continuar directamente; no dejar respuestas abiertas.
