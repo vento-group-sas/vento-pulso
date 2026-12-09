@@ -1,117 +1,28 @@
 # Estado vivo — Vento Pulso
 
-2026-12-04 — E01, extracción inicial, rama feat/pulso-admin-foundation.
+Actualizado: 2026-12-09. Rama: feat/pulso-admin-foundation. Main protegido.
 
-- PR #11 integrado (7955c13bcfdca61fc16f5715b66d2a4a2fb9e2be). Base visual real y acceso cerrado hasta conectar Auth/roles locales. No desplegar.
-- Origen Pass 6069b0edf8131f0233952bed9570531b51905700:
-- package.json : b8c1697d74d4927023cc77c0a001eaa02b3a9d43
-- package-lock.json : 899f19e5ef0461abcd4987fcb1243b66135697b5
-- next.config.ts : 5a94f087366ab0a2b2f2585d8ca9ae56f4429613
-- tsconfig.json : 5d998c45a2a57b1397efb71748733e54095ce355
-- eslint.config.mjs : 8bc6d2d3286563f0ce356c5a483512b7ce3428d5
-- postcss.config.mjs : 61e36849cf7cfa9f1f71b4a3964a4953e3e243d3
-- src/app/globals.css : b3ffa1d21e55ea99b83bda2af1c3125ca474ea2c
-- src/app/layout.tsx : 77fc6cdd8f9da394348b1dd12e19994f510a703d
-- src/components/admin/access-state.tsx : 362a24bcb252c1f216c82c5acf3aec14ff5ff888
-- Logo Pulso original 0ce59059ba4339ee72afe226751b7bd146e090df.
-- Lockfile recuperado: {"next":"16.4.6","react":"19.3.1","react-dom":"19.3.1","@supabase/ssr":"0.12.7","@supabase/supabase-js":"2.119.2","typescript":"5.9.3","tailwindcss":"4.3.5"}. No actualizado ni validado por instalación. Registro npm no resolvió DNS local (EAI_AGAIN); no se ejecutaron build, audit ni pruebas visuales. Revisar versiones estables y actualizar en entorno con npm, antes de cerrar E01.
-- Siguiente: shell, primitivas, aislamiento de compilación raíz, CI; después E02 usuarios y permisos. Sin BD ni infraestructura.
+## Completado (resumen)
+- E01: base Admin extraída de Pass, identidad visual Pulso, CI y dependencias. Baseline local 2787bbaa: 42 tests POS, 2 Admin, lint/typecheck/build y audit sin vulnerabilidades.
+- E02.1–5: Auth local, propietario, roles base, invitaciones y recuperación implementados; cinco migraciones instaladas en Pulso DEV según comprobación anterior. Capturas del titular confirman login, Accesos y correo de invitado confirmado. No equivale a cierre G1.
+- Diseño Admin aprobado por titular: base neutra, botones negros, acento azul pastel, logo oficial.
 
-## Segundo incremento E01
+## Actual — E02.6: sedes y cierre de identidad
+- Base publicada anterior: f4b7e5ed2c70d70b70612214da5d0d351bcb9618. El intento anterior de sedes se interrumpió antes de publicar; sus 25 tests y prueba SQL reportados no certifican código recuperado. Reconstruir o recuperar y volver a validar.
+- Reutilizar configuración de sedes de Pass (fe7d635d8db0e62938748ee6e5c9233835f3988d; propuesta pass_site_configuration_guards_v1.sql y smoke scripts/pass-security/pass-site-satellite-smoke.sql) adaptada a pulso.sites existente. No copiar puntos, satélites ni reglas exclusivas de Pass.
+- Alcance inmediato: listar, crear, editar, activar/desactivar sedes; identidad estable, validación servidor, concurrencia, auditoría, impedir desactivación con asignaciones activas; UI con componentes existentes. Sin borrado físico. Revisar dependencias antes de implementar.
+- Pendiente: publicar incremento, pruebas unitarias y SQL aisladas, lint/typecheck/build, migración nueva aplicada por titular y validación visual/funcional DEV. Verificar historial de migraciones local/remoto (quinta migración puede faltar en Git).
+- Cierre identidad: probar cuenta invitada, asignación/revocación, denegaciones, recuperación y salida; roles personalizados/capacidades y selección de sede autorizada por sesión/pestaña. G1/G2/G3 no cerrados.
+- DEV propio: ojiplaftmgmuiixscnzf; Admin localhost:3001. SMTP y plantillas configurados por titular. No modificar credenciales ni Auth remoto. INFO auditoría sin política intencional; WARN protección contraseñas filtradas pendiente según plan. ESLint 9 retenido por incompatibilidad de plugins; revisar sin forzar.
 
-- Componentes adicionales de Pass extraídos, shell adaptado a navegación explícita verificada localmente, sin montar hasta Auth/roles reales. Las rutas del POS existente siguen intactas. Preferencias sidebar aisladas. No hay login ni rutas operativas administrativas activas; el estado de acceso cerrado es intencional.
-- src/components/admin/admin-header.tsx : 7dd0a173446eea574ede2564e56ee6a394f98b47
-- src/components/admin/admin-icon.tsx : d6379e8a2f4d51ad6310d4672f8732ccea8d10b2
-- src/components/admin/data-state.tsx : 1ea1f367cee8128f33679b3b90200be9d2085caa
-- src/components/admin/navigation-card.tsx : 6acee36ea783b3f0e0b4023af07861c1b4864ccb
-- src/components/admin/live-preview-layout.tsx : 03a1899a32f0dd339f0945ef7b6bd0204ab798b5
-- src/components/admin/admin-shell.tsx : 98cb03aadd6f6120cef9c2651279f1c2d5f0d866
-- Configuración raíz excluye el subproyecto del typecheck/lint propios; el VENTO Required Gate conserva pruebas originales y añade npm ci, lint, typecheck, build y audit alto de Admin. No se ha ejecutado CI aún. No declarar E01 cerrado hasta corregir resultados y realizar revisión visual.
-- Dependencias recuperadas de Pass; Next 16.5.0 candidato estable detectado, confirmar dist-tags oficiales, compatibilidad y avisos antes de cerrar E01. No fabricar lockfile. No despliegue.
-- Próximo: verificar CI, resolver actualización de ambos proyectos en entorno con npm, completar E02 con sistema de usuarios local y navegación por capacidad real.
+## Futuro (resumen)
+- E03: catálogo, personalizaciones y oferta/precios (M05–07).
+- E04: salón, pedidos, POS, caja, pagos y fiscal (M08–14).
+- E05: scanner, fidelización, impresión, informes e integraciones (M15–18).
+- E06: seguridad, recuperación, piloto y capacidades históricas (M19–20).
+- Matriz y planes de extracción existentes conservan alcance y gates; no duplicarlos aquí.
 
-## E01 — diagnóstico y corrección de CI (2026-12-04)
-
-- Run 47393108109, job 145251430258, SHA f02fe4f8efe81db52c531ebd0324fc823e4122dd: npm ci raíz y Admin aprobados; 42/42 pruebas de consumidor aprobadas, TREQ aprobado. Lint Admin falló en react-hooks/set-state-in-effect en sidebar; typecheck/build/audit quedaron sin ejecutar. npm ci informó 10 vulnerabilidades raíz (8 moderadas, 1 alta, 1 crítica), 1 crítica Admin y ESLint 9 fuera de soporte. No se considera E01 aprobado.
-- Se reemplaza setState en effect por useSyncExternalStore con patrón de preferencias de Pass, aislamiento de clave, fallback en memoria, snapshot SSR y suscripción de almacenamiento. Tests de persistencia, aislamiento, sincronización y fallback incorporados; resultados pendientes.
-- CI conserva gate y pruebas anteriores; ejecuta lint/typecheck/build/auditorías de forma independiente incluso si otro paso falla, sin continue-on-error. También informa versiones estables y compatibilidad desde npm. No se ha aplicado actualización de lockfile: DNS npm local sigue EAI_AGAIN. No ocultar vulnerabilidades ni usar --force. Revisar resultados y generar lockfiles reales antes de cerrar E01; no montar Auth ni desplegar.
-
-## E01 — validación y flujo local acordado (2026-12-04)
-
-- Run 47394453183, job 145256129685, SHA b55f35d656f4e935e34a3e9fbc1b0f5517798d2d: npm ci raíz y Admin, 42/42 pruebas POS, 2/2 tests sidebar, lint, typecheck y build Admin aprobados; TREQ aprobado. Ruta / estática con acceso cerrado, no shell autenticado. Auditorías fallidas: Admin cross-spawn 7.0.0–7.0.6 crítica; raíz cross-spawn crítica, ws 8.0.0–8.22.2 alta, minimatch y cadena typescript-eslint moderadas, next 16.0.0–16.4.4 moderadas. Gate fallido por auditorías; no desplegar. Advertencias adicionales de ESLint 9 fuera de soporte, Node20 actions v4 y tipo de módulo TS de prueba.
-- npm view oficial en esa ejecución: next/eslint-config-next 16.5.0, react/react-dom 19.3.1, eslint 10.16.0, typescript 7.0.2, SSR 0.12.7, supabase-js 2.120.0, tailwind 4.3.5. eslint-config-next 16.5.0 admite TypeScript >=4.8.4 <6.1.0: no instalar TS 7 indiscriminadamente. Verificar compatibilidad completa y avisos al instalar; mantener TypeScript 5.9 inicialmente mientras se evalúa 6.0 por separado. Actualizar con npm real y no editar integridades manualmente. Primero generar lockfiles con --ignore-scripts, corregir audit sin --force y comprobar seguridad; luego npm ci y pruebas locales. Evaluar SSR 0.8->0.12 del POS por separado con regresión de autenticación.
-- Titular solicita flujo como Pass: commits directamente en esta rama y revisión local VS Code; PR #12 se conserva como evidencia histórica (se cerrará sin fusionar); no eliminar rama, main permanece protegido. AGENTS actualizado en esta rama. Próxima acción: sincronizar localmente, reparar dependencias de ambos proyectos, ejecutar audit, lint/typecheck/build/test y compartir resultado. Revisar interfaz local cerrada; no declarar E01 completo ni iniciar E02 hasta resolver bloqueo de seguridad. No se modificaron manifests/lockfiles en este incremento, no se conectó BD ni se desplegó.
-
-## E01 validación local y E02.1 autenticación inicial (2026-12-04)
-
-- Titular sincronizó y publicó 2787bbaa0fd2399c89d2c484e2d38f1969aa53d1: Next 16.5.0 ambos, React 19.3.1, Supabase JS Admin 2.120.0; 0 vulnerabilidades npm ambas, 42/42 POS y 2/2 sidebar, lint/typecheck/build ambos aprobados (warning de navegación externa en profile-menu del POS y MODULE_TYPELESS_PACKAGE_JSON en test). ESLint 9.39.5 retenido temporalmente porque plugins import/react/jsx-a11y no admiten 10; no se forzaron peers. Captura real local / confirma logo y acceso cerrado; no certifica shell completo ni G1. E01 baseline verificado en entorno del titular.
-- E02.1: portar el login visual, cliente SSR servidor, proxy y signout de Pass 9ab2a94bd5e6a9cd6932c7ad4d4af162c1e74490. Adaptación de login a Server Action para persistir cookies y redirect sin navegación de ventana, parámetros de Pulso exclusivos, cookie separada; no usar variables de proyecto legado ni claves privilegiadas. Fuentes:
-- app/login/page.tsx : 3ff59afe2f3dc0a32f337b439ea6585797a3a9ee
-- lib/supabase/server.ts : 1d0edd125d6af9c399ddd49f0ae158f834d233cb
-- lib/supabase/config.ts : 20e10b311d2a3f130d65ca0df002a87251536233
-- proxy.ts : e0a11981c8e8133d59e91d682a18db6a8fff7af3
-- app/auth/signout/route.ts : 7384acd2213929d58dd7ba5f4029e69a780ea710
-- Sin configuración, / lleva a /login y el formulario se deshabilita; con configuración propia, signInWithPassword y getUser son reales, pero ninguna cuenta accede al panel hasta implementar membresía y permisos. No se activa sign-up, recuperación, invitaciones ni roles aún. No crear usuarios de ensayo ni conectar a Pass/OS. No se ha creado proyecto ni aplicado SQL. Configuración futura en pulso-admin/.env.local: PULSO_SUPABASE_URL y PULSO_SUPABASE_PUBLISHABLE_KEY exclusivamente del proyecto Pulso que autorice el titular. No enviar claves por chat.
-- Pruebas nuevas auth-config.test.mjs pendientes de ejecución en VS Code. Validar lint, typecheck, build y /login con variables ausentes. Next generó AGENTS.md local en arranque; inspeccionar git status antes de agregar archivos, no reemplazar reglas raíz por fichero generado. Siguiente: configurar proyecto propio autorizado y portar tablas/RPC de membresía, roles e invitaciones de Pass con migraciones versionadas y pruebas negativas; recuperar recuperación de contraseña y aceptación de invitación. No desplegar.
-
-## E02.1 validación local / E02.2 núcleo de acceso (2026-12-04)
-
-- Titular validó 46fc82baa2a818868ea094851ddd8aa65778f668: 4/4 tests Admin, lint sin errores, typecheck/build Next 16.5.0 aprobados. Captura desktop de /login con logo y formulario deshabilitado sin backend. Advertencias MODULE_TYPELESS_PACKAGE_JSON persisten; pulso-admin/AGENTS.md generado por Next no rastreado, no agregarlo automáticamente ni borrarlo. No se verificaron login real ni sesión ni móvil.
-- E02.2: candidato SQL supabase/sql/proposals/pulso_core_access_v1.sql, reutiliza núcleo, membresía y gestor de Pass (commit 9ab2a94bd5e6a9cd6932c7ad4d4af162c1e74490, migraciones 20261116214112, 20261116234911, 20261117024300 y guardas de elegibilidad 20261119212130). Cuatro tablas propias, lectura RLS limitada al actor/sede, RPC invoker y helper de elegibilidad privado. Sin escritura directa de roles/usuarios, sin exposición anónima, sin credenciales o fixtures. Las mutaciones, bootstrap owner y roles personalizados quedan para incremento siguiente. Propuesta inicial una organización por proyecto y múltiples sedes, como Pass; confirmar si se requiere multiempresa dentro de una BD antes de aplicar. No asumir paridad G1. Script de aserciones de catálogo sin ejecutar; faltan pruebas funcionales con usuarios sintéticos y advisors.
-- Frontend recupera getAdminAccess de Pass y monta solo Inicio con membresía local confirmada (RPC literal true); fallo/ausencia de RPC deniega, sin módulos de negocio ficticios. Ajustado CI para ejecutar todos los tests Admin. Sin nuevos paquetes; no se ejecutó build de este commit ni SQL.
-- Listado de tres conexiones Supabase confirmó únicamente proyectos Vento OS DEV y Pass DEV visibles. Titular debe crear proyecto DEV Pulso separado o confirmar otro destino propio autorizado y plan/costos. No conectar a OS/Pass. Revisar CLI --version y --help (v3 local por defecto y config.jsonc); generar migración con CLI tras confirmar destino y revisar SQL. Mantener registros públicos/anon cerrados, deshabilitar altas públicas y configurar Auth email; no enviar credenciales por chat. No aplicar la propuesta aún. No despliegue.
-
-## E02.2 — segundo PC y preparación de bootstrap (2026-12-04)
-
-- Titular validó 3a329c7914f1e05ab392865d23c8a96a3c1f1cd0 en segundo PC Windows: Node 24.19.0, npm 11.17.0, Git 2.52.0, Supabase CLI 3.2.0; npm ci ambas, 0 vulnerabilidades, 42/42 POS, 4/4 Admin, lint/typecheck/build Admin aprobados. Dev / redirige 307 a /login 200 sin backend. ESLint 9 fuera de soporte y MODULE_TYPELESS_PACKAGE_JSON siguen pendientes conocidos; no forzar versiones incompatibles. CLI avisa 3.5.0 disponible; verificar mecanismo de instalación antes de actualizar. No cambiar npm mayor solo por aviso.
-- Listado de tres conexiones Supabase: OS y Pass DEV únicamente visibles; no se detectó Pulso DEV. El titular debe crear destino autorizado (Free si hay capacidad, sin costos sin autorización) y confirmar una organización por proyecto/múltiples sedes para el núcleo propuesto. No reutilizar proyecto Pass/OS.
-- Preparado supabase/sql/proposals/pulso_bootstrap_owner_once.sql para alta inicial manual, estrictamente sin roles globales previos y con Auth confirmado, bloqueo transaccional y auditoría. No es migración, endpoint ni rutina permanente. UUID deliberadamente inválido hasta edición local. No aplicar todavía; comprobar destino, migración base, grants, advisors y pruebas de identidad antes de validar. Ampliadas aserciones de metadatos, aún no ejecutadas. No se crearon recursos ni usuarios ni se aplicó SQL. Siguiente: crear proyecto, CLI init/link/plan seguro y generar migración por CLI; comprobar configuración Auth y bootstrap en DEV. Mantener PR cerrado, commits en rama compartida.
-
-## E02.2 — primera migración instalada (2026-12-04 hora Colombia / 2026-12-05 UTC)
-
-- Titular creó y vinculó Pulso DEV independiente, PostgreSQL 17.12, actualizó CLI mediante Scoop a 3.5.0. Dry-run y db push explícito con --skip-vault completados. Historial remoto y local: 20261205004820_pulso_core_access.sql. Archivo de migración generado por CLI y config.toml/.gitignore pendientes de commit local; .env.local ignorado. No incluir credenciales ni AGENTS generado automáticamente. No duplicar ni editar migración aplicada.
-- Comprobación directa de solo lectura: cuatro tablas RLS, tres políticas, sin grants anon, sin DML authenticated, auditoría sin lectura directa. Dos RPC invoker y un helper privado definer, los tres con search_path vacío, anon sin EXECUTE y authenticated con EXECUTE. Roles globales y de sede, usuarios Auth y sedes: cero. No se ejecutó bootstrap ni se probó login con cuenta.
-- Advisors: INFO audit_events sin política (denegación intencional); WARN 0028/0029 por EXECUTE heredado PUBLIC de public.rls_auto_enable(), función event_trigger creada por plataforma, owner postgres, ensure_rls habilitado. No se afirma que sea explotable como RPC ordinaria. Propuesta pulso_rls_event_trigger_acl_v1.sql revoca solo EXECUTE público/anon/authenticated, preserva trigger, verifica tipo y ACL; generar NUEVA migración por CLI y validar en DEV. Remediación y prueba funcional del disparador pendientes. No se hizo escritura remota por asistente.
-- Siguiente: titular guarda configuración local revisada y migración original, sincroniza rama, crea nueva migración para hardening, dry-run y push solo Pulso DEV. Revisar advisors y funcionamiento, luego crear Auth confirmado y ejecutar bootstrap una vez (no versionar copia con UUID real). Probar login, revocación y acceso negativo. No declarar G1/G2 completos.
-
-## E02.3 — primer acceso y consulta de asignaciones (2026-12-04 Colombia)
-
-- Titular aplicó migraciones 20261205004820 y 20261205005647; ambas en historial remoto, segunda también verificada en Git. Revocaciones de RLS auto trigger efectivas y ensure_rls habilitado. Advisors sin esos WARN; INFO auditoría sin política intencional y WARN protección de contraseñas filtradas pendiente según plan. Bootstrap manual ejecutado por titular: consulta de conteos confirma un owner activo, una asignación y un evento de auditoría. Captura desktop confirma sesión real y shell Inicio. No se han probado aún revocación, cierre de sesión, móvil o cuentas sin rol; G1 no cerrado.
-- Recuperado listado de Accesos de Pass 1d3c84a326f8699522ead1a7cc76a89eed379ef2, fuentes access/page.tsx (26b63e55ec5de1ead62dc1b21d190be212bb654c) y 20261119212130_pass_staff_access.sql (e9b4df03a74dcef901d9bcd3b7fbd3c983caea9c). SQL candidato solo lectura con guardas owner/admin y elegibilidad local, wrapper invoker, definer privado; no altera roles. Se conserva visual de lista, navegación y estado de error; decodificación estricta. No se exponen botones de asignar/invitar hasta portar sus operaciones reales. Tests de contrato/navegación y metadatos incorporados, no ejecutados. Titular genera nueva migración mediante CLI desde propuesta, dry-run explícito y push DEV, revisa advisors, prueba listado y acceso negativo. No se hizo escritura remota por asistente. Siguiente: asignación/revocación base con auditoría, protección de último propietario y concurrencia, invitaciones y recuperación; después roles personalizados/sedes.
-
-## E02.4 — asignación y revocación de roles base
-
-- Tercera migración 20261205010418 instalada y comprobada por solo lectura; captura del titular confirma /access con propietario real. No se recibió salida de tests/build del incremento previo; pendiente verificar ambos en la siguiente ejecución. Historial remoto confirmado, archivo de migración local debe versionarse antes de sincronizar.
-- Se recupera save_staff_access de la propuesta efectiva Pass 1d3c84a326f8699522ead1a7cc76a89eed379ef2, blob 5ace65c8dbf53b3eb5eec370bf501bf03f12438a, y patrón server action 3740fef4d82ebd9a92f06f50e3486d05ff2877c5. Adaptado a base Pulso: owner/admin activos, cuenta confirmada no anónima, sesión vigente en auth.sessions, no autoasignación, owner único protegido, admin no modifica owner/admin incluso desactivados, scopes válidos y sede no archivada para alta, bloqueo de tablas, estado esperado para toggles y auditoría. Permisos temporales por rol base, aún sin access_shadow ni roles personalizados: no afirmar paridad de capacidades. Listado agrega flags explícitos después de instalar la migración; UI cerrada a mutación antes. Asignación por email explícita puede reemplazar rol global con confirmación (semántica Pass); los toggles no reemplazan rol distinto ni estado obsoleto.
-- Propuesta SQL, UI, validación y cuatro pruebas nuevas guardadas. No se ejecutaron SQL ni pruebas/compilación. Titular genera nueva migración, valida dry-run y aplica solo Pulso DEV; comprobar ACL, advisors, pruebas con cuenta sintética no privilegiada, soporte, admin, owner, sedes y auditoría. No utilizar propietario inicial como blanco de pruebas de revocación. No crear sedes de prueba ni usuarios sin titular. Siguiente: invitaciones, recuperación y roles personalizados; gestión sedes aún pendiente.
-
-## E02.5a — recepción de invitaciones y recuperación de contraseña
-
-- Titular muestra captura de Accesos con opciones de asignación; migración 20261205010905 instalada y verificada vía metadatos (RPC invoker, definer privado, anon sin EXECUTE, search_path vacío). No se recibieron resultados de tests/build ni prueba de asignación/revocación con otra cuenta: siguen pendientes. Advisors sin nuevos hallazgos, INFO audit_events y WARN leaked password como antes. No se alteró BD.
-- Recuperadas interfaces y acciones de Pass 1d3c84a326f8699522ead1a7cc76a89eed379ef2, fuentes:
-- app/auth/password/page.tsx : 0e32354d3f664e26d1351159ada1ff1fe3b155c9
-- app/auth/password/actions.ts : 5b89ac46e1654cb52bf9cbf75121714262fe1c17
-- app/auth/accept-invite/page.tsx : 1b3aff43b93cde93c1d46cad415dbbd7f7be1d4a
-- app/auth/accept-invite/actions.ts : bf715eb42cf1c4fc21a23d20e8be4b83e212c3c7
-- app/auth/forgot-password/page.tsx : 8ee80fb899b63038168abd75b57411426b19c304
-- app/auth/recovery/route.ts : dc8bfb9a0726e221d1489d0a672fa3f51f30e695
-- Recuperación solicitada por Server Action, origen configurado PULSO_ADMIN_PUBLIC_ORIGIN, sin enumerar cuentas; aceptación explícita POST verifyOtp de token_hash invite/recovery, sin consumo GET, bloqueo de sesión existente, contraseña 12–128 con confirmación y cuenta ligada, cierre global tras actualización. No asigna ningún rol. Sin paquetes nuevos, sin migración. No se portó el callback genérico ni el GET PKCE recovery de Pass: se usa un único contrato de enlaces TokenHash con confirmación explícita, para no consumir por prefetch. Requiere plantillas Supabase de este proyecto. La página password permite usuario autenticado como Pass; se mantiene control Auth de actualización, no implica permiso administrativo.
-- Configurar únicamente Pulso DEV: PULSO_ADMIN_PUBLIC_ORIGIN=http://localhost:3001 en .env.local; Redirect URLs exactas /auth/recovery y /auth/accept-invite. Reset Password href {{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery; Invite User href {{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=invite cuando el sender del panel exista. Para invitación manual sin redirectTo explícito usar .SiteURL/auth/accept-invite. No enviar tokens ni contraseñas por chat o capturas/logs. SMTP por defecto tiene limitaciones de destinatarios; verificar antes de probar con cuentas sintéticas. No activar signup público. No se modificó Auth dashboard ni se enviaron correos.
-- Pendiente tests y build locales, prueba real recovery/invite con cuenta de ensayo, no tocar contraseña owner inicial. Siguiente: emisión de invitaciones con clave secret exclusivamente servidor, límite/auditoría transaccional sin exponer esquema pulso, revisión de SMTP y roles personalizados. No se ha implementado botón de envío todavía. Mantener rama y guardar migración 20261205010905 local si falta.
-
-## E02.5b — emisión de invitaciones y seguimiento
-
-- Titular confirma SMTP Resend y plantillas de Pass/Pulso configuradas. No se ha probado entrega real ni se recibieron resultados locales de 15 tests/build de E02.5a. Historial remoto mantiene 4 migraciones anteriores. No cambiar plantillas ni credenciales en remoto.
-- Recuperado patrón Pass 1d3c84a326f8699522ead1a7cc76a89eed379ef2 access/actions.ts (3740fef4d82ebd9a92f06f50e3486d05ff2877c5), invitations.ts (c538d2acfba9c16e87546e83ecf435eac6368233). Adaptación necesaria: reserva atómica con actor owner/admin y sesión vigente, límite 20/h actor y 40/h proyecto (propuesto), tabla privada con RLS y cero grants directos, finalización solo service_role, auditoría, lista de hasta 100 intentos, confirmación según Auth. Sin reenvío ni borrado automático, un intento por email hasta definir reconciliación; no asignar rol ni afirmar entrega. Estado reservado/incierto requiere revisión; no repetir proveedor. Esta entrega no incluye reenvío, cancelación o reconciliación manual desde UI. PII en tabla privada solo managers mediante RPC; retención a definir antes de producción.
-- Variables locales: PULSO_AUTH_ADMIN_SECRET_KEY (secret del proyecto propio, no Resend), PULSO_AUTH_ADMIN_PROJECT_URL (igual a PULSO_SUPABASE_URL), PULSO_ADMIN_PUBLIC_ORIGIN. Nunca compartir clave por chat/Git. Propuesta SQL nueva supabase/sql/proposals/pulso_staff_invitations_v1.sql; titular genera nombre CLI, dry-run y aplica solo DEV. Pruebas metadata y 3 unitarias nuevas, aún no ejecutadas; validar tipo/compilación, ACL y advisors, prueba de denegación y enviar a correo secundario autorizado en navegador privado. No he escrito BD ni enviado correos. Siguiente: pruebas reales de recuperación, invitación, rol y revocación antes de roles personalizados.
-
-## E02.5c — revisión visual de autenticación
-
-- Capturas del titular verifican emisión de invitación, recepción Gmail con plantilla Pulso y aceptación hasta formulario de contraseña; guardado aún no confirmado. Bloqueo de 12 caracteres era regla importada de Pass, no necesariamente Auth remoto; titular solicita eliminarla y mejorar presentación. Config TOML local declara 6, no prueba política remota. Se elimina mínimo local tanto navegador como servidor; se conserva confirmación, no vacío, máximo 128 y verificación de cuenta. Auth decide fortaleza y muestra error genérico específico weak_password/same_password. No modificar configuración Auth remota ni recomendar 6 como segura. Recomendar contraseña larga única y política central, mínimo 8 según documentación Supabase; evaluar MFA.
-- Componente compartido AuthFrame con logo real, panel editorial, tarjeta responsive, paso, estados, formularios y controles de visibilidad/confirmación, pending y foco. Recuperación, invitación y contraseña utilizan el mismo diseño. Sin nuevos paquetes, migraciones ni cambios en permisos. Prueba de contrato ajustada. Pendiente build y aceptación visual local, guardado y prueba de inicio/revocación. No enviar otro correo a la misma cuenta si ya aceptó.
-
-- E02.5c segundo incremento: login usa AuthFrame, mensaje condicional tras cambio de contraseña y mostrar/ocultar; Accesos reutiliza NavigationCard, resumen de conteos reales (no personas únicas), iconos, estados textuales y fechas Colombia, formulario de invitación coherente. No se cambian RPC, permisos, correo ni esquema. Validar móvil/escritorio y flujo local; no se han ejecutado tests/build de estos dos commits. Pendiente versionar quinta migración original si el titular aún no la publicó.
-
-## Sincronización de rama compartida
-
-- Reemplazado flujo --ff-only por rebase local; mantener ambos trabajos, no reescribir historia remota. Configuración por clon pull.rebase=true, pull.ff=true, rebase.autoStash=true, rerere.enabled=true. Comprobar resultado antes de ejecutar validaciones. El titular reportó 18 tests y lint/typecheck/build aprobados después de pull fallido: esos resultados corresponden a la copia anterior y no validan el rediseño. La configuración local debe realizarla el titular; no se eliminaron commits ni archivos. Los conflictos reales requieren revisión.
+## Reglas críticas
+- AGENTS.md es la autoridad de trabajo. Reutilizar primero, no copiar dependencias ajenas; catálogo sin inventario obligatorio. Integraciones opcionales/versionadas, sin doble cobro o factura.
+- Rama compartida: pull --rebase, detenerse si falla, sin force ni reset destructivo; titular aplica migraciones y gestiona infraestructura/secretos. No despliegue automático.
+- Detallar solo etapa actual; condensar al cerrar. Git conserva evidencia histórica. No declarar pruebas o cierres sin evidencia.

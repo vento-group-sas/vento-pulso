@@ -150,3 +150,7 @@ Fuente revisada: [AGENTS.md de Pass, commit 6069b0e](https://github.com/carlosib
 - No crear módulos permanentes para mantenimiento de una vez; conservar herramientas de ingeniería fuera de interfaz empresarial, automatizar solo tareas recurrentes justificadas. Priorizar costo-beneficio, accesibilidad y operación confiable; no contratar servicios ni ampliar tratamiento de datos o impacto económico sin aprobación.
 - Probar recorrido cliente ↔ operación cuando se integra Pass: pedido, disponibilidad, personalizaciones, pago, preparación, despacho/recogida/mesa, factura y cierre. Mantener validaciones y autoridad por entidad. No repetir pagos, canjes o facturas reales para revisar UI; usar escenarios aislados/simulados y evidencia verificable. Las políticas particulares de beneficios, devoluciones Wompi, mapas tarifarios, cumpleaños y lanzamiento de Pass no se trasladan automáticamente a Pulso.
 
+
+### 7.6. Registro compacto (decisión del titular 2026-12-09)
+
+- Mantener docs/PROJECT-STATE.md como único registro vivo: etapas completadas y futuras en resumen mínimo; detallar exclusivamente etapa actual, pruebas, bloqueos y siguiente acción. Al cerrar, condensar; Git conserva historial. Conservar decisiones críticas y referencias a planes existentes, sin duplicar auditorías ni acumular bitácoras cronológicas. No eliminar evidencia histórica ni gates.
