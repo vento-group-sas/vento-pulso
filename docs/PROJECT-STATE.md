@@ -7,10 +7,10 @@ Actualizado: 2026-12-09. Rama: feat/pulso-admin-foundation. Main protegido.
 - E02.1–5: Auth local, propietario, roles base, invitaciones y recuperación implementados; cinco migraciones instaladas en Pulso DEV según comprobación anterior. Capturas del titular confirman login, Accesos y correo de invitado confirmado. No equivale a cierre G1.
 - Diseño Admin aprobado por titular: base neutra, botones negros, acento azul pastel, logo oficial.
 
-## Actual — E02.7: autoridad empresarial y Core
-- E02.6: gestión de sedes implementada f25c06a, sexta migración instalada; validación visual DEV pendiente.
-- Core aprobado: autoridad opcional, organización única por instalación vigente, sin afirmar SaaS multi-tenant. Propuesta pulso_organization_scope_v1.sql agrega identidad local estable y vínculos privados de sedes; propietario local exclusivo para alta/edición; modo Core bloquea escritura local. Admin conserva activación operativa. No cambiar migraciones aplicadas.
-- Pruebas del incremento: 23 tests Admin, lint/typecheck/build, audit 0; PGlite con Auth simulado: propietario permitido, admin denegado, Core bloquea sobrescritura, grants privados, rollback sin sedes. Pendiente titular aplica séptima migración y valida UI. Core aún no desplegado; falta servicio, autenticación entre módulos, onboarding/conciliación, revocación, sync y licencias reales.
+## Actual — Core E01: registro empresarial independiente
+- E02.6–7: sedes e identidad empresarial implementadas; siete migraciones DEV coincidentes, última publicada por titular ff2a87b. Validación visual DEV pendiente.
+- Core: primer backend SQL independiente preparado en vento-core/ (ubicación temporal para extracción, nunca ejecutar en Pulso). Adaptado Shell AUTH-DB-036 y gestión de sedes Pulso. Empresas provisionadas por operador privilegiado, membresía explícita, sedes canónicas por empresa, revisión e idempotencia, auditoría y RPC con sesión/aislamiento. PGlite aislado Auth simulado: dos organizaciones, aislamiento lectura/escritura, revocación, duplicados, revisión, grants, rollback cero organizaciones.
+- Pendiente: titular crea repositorio privado vento-core; extraer carpeta y preparar proyecto DEV separado. Sin Core desplegado, sin conexión a Pass/Pulso, sin licencia real ni sincronización; no activar autoridad Core en Pulso. Siguiente: onboarding verificado de instalación, conciliación 1:1 de sedes y proyección versionada.
 - Cierre identidad: probar cuenta invitada, asignación/revocación, denegaciones, recuperación y salida; roles personalizados/capacidades y selección de sede autorizada por sesión/pestaña. G1/G2/G3 no cerrados.
 - DEV propio: ojiplaftmgmuiixscnzf; Admin localhost:3001. SMTP y plantillas configurados por titular. No modificar credenciales ni Auth remoto. INFO auditoría sin política intencional; WARN protección contraseñas filtradas pendiente según plan. ESLint 9 retenido por incompatibilidad de plugins; revisar sin forzar.
 
