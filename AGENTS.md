@@ -156,3 +156,10 @@ Fuente revisada: [AGENTS.md de Pass, commit 6069b0e](https://github.com/carlosib
 - Mantener docs/PROJECT-STATE.md como único registro vivo: etapas completadas y futuras en resumen mínimo; detallar exclusivamente etapa actual, pruebas, bloqueos y siguiente acción. Al cerrar, condensar; Git conserva historial. Conservar decisiones críticas y referencias a planes existentes, sin duplicar auditorías ni acumular bitácoras cronológicas. No eliminar evidencia histórica ni gates.
 
 - Al finalizar cada incremento, indicar al titular la acción exacta que debe ejecutar (comandos completos, resultados/capturas requeridos y siguiente paso). Si no hace falta su intervención, continuar directamente; no dejar respuestas abiertas.
+
+## 8. Vento Core — decisión aprobada 2026-12-09
+
+- Core será la autoridad empresarial opcional de organizaciones, sedes, vínculos de identidades y habilitaciones comerciales. Los módulos conservan bases, Auth, IDs y operación propios; no consultar Core por cada venta ni compartir DB. Reutilizar semántica y contratos de Shell y Pass.
+- Instalación autónoma: propietario empresarial administra identidad de establecimientos; administrador operativo configura/activa localmente, no crea ni renombra identidad. Integración: solo autoridad Core modifica identidad común; activación operativa local no equivale a estado empresarial ni licencia. No habilitar modo Core sin conexión autenticada, conciliación y proyección verificadas.
+- Una identidad por organización y entidad; vinculación explícita, nunca por coincidencia de nombre, correo o UUID de Auth. Preservar IDs/FKs e historia; cualquier conflicto bloquea la operación integrada afectada, no la operación local autónoma. Autoridad de catálogo elegida explícitamente al conectar; Ánima conserva datos laborales; roles por módulo. Suscripciones y permisos son independientes de vínculos.
+- El modelo actual de Pulso es una organización por instalación/DB. No afirmar aislamiento multi-tenant ni vender una instalación compartida hasta implementar y probar scoping de todas las tablas, RLS, RPC, eventos y sesiones. Core-ready no significa Core operativo.

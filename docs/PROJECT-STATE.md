@@ -7,11 +7,10 @@ Actualizado: 2026-12-09. Rama: feat/pulso-admin-foundation. Main protegido.
 - E02.1–5: Auth local, propietario, roles base, invitaciones y recuperación implementados; cinco migraciones instaladas en Pulso DEV según comprobación anterior. Capturas del titular confirman login, Accesos y correo de invitado confirmado. No equivale a cierre G1.
 - Diseño Admin aprobado por titular: base neutra, botones negros, acento azul pastel, logo oficial.
 
-## Actual — E02.6: sedes y cierre de identidad
-- Sedes: incremento implementado sobre 6bd4f762. Reutiliza configuración Pass (fe7d635d; pass_site_configuration_guards_v1.sql y settings/site-configuration.tsx), componentes Admin y asignaciones Pulso existentes. No importa puntos ni satélites.
-- Listado, creación inactiva, detalle, edición y confirmación de estado en /sites; nombre, tipo, dirección y coordenadas opcionales en pareja. Código automático inmutable, solicitud idempotente, revisión optimista, auditoría, roles owner/admin con identidad y sesión vigentes; bloqueo de desactivación con asignaciones activas. Sin borrado.
-- SQL aplicado por titular en Pulso DEV: 20261209191616_pulso_site_management.sql. Lista CLI del 2026-12-09 confirma seis versiones local/remoto coincidentes. Consolidado desde la propuesta; validar flujo real antes de cerrar E02.6.
-- Validación local del incremento: Node 24.22.3, npm ci, 23 tests Admin, lint/typecheck/build y audit 0 vulnerabilidades; SQL PGlite aislado con Auth simulado (creación, reintento, edición, conflicto, activación, coordenadas, asignaciones, actor bloqueado y anon), rollback sin sedes. Pendiente validar navegador y flujo completo con Supabase DEV real.
+## Actual — E02.7: autoridad empresarial y Core
+- E02.6: gestión de sedes implementada f25c06a, sexta migración instalada; validación visual DEV pendiente.
+- Core aprobado: autoridad opcional, organización única por instalación vigente, sin afirmar SaaS multi-tenant. Propuesta pulso_organization_scope_v1.sql agrega identidad local estable y vínculos privados de sedes; propietario local exclusivo para alta/edición; modo Core bloquea escritura local. Admin conserva activación operativa. No cambiar migraciones aplicadas.
+- Pruebas del incremento: 23 tests Admin, lint/typecheck/build, audit 0; PGlite con Auth simulado: propietario permitido, admin denegado, Core bloquea sobrescritura, grants privados, rollback sin sedes. Pendiente titular aplica séptima migración y valida UI. Core aún no desplegado; falta servicio, autenticación entre módulos, onboarding/conciliación, revocación, sync y licencias reales.
 - Cierre identidad: probar cuenta invitada, asignación/revocación, denegaciones, recuperación y salida; roles personalizados/capacidades y selección de sede autorizada por sesión/pestaña. G1/G2/G3 no cerrados.
 - DEV propio: ojiplaftmgmuiixscnzf; Admin localhost:3001. SMTP y plantillas configurados por titular. No modificar credenciales ni Auth remoto. INFO auditoría sin política intencional; WARN protección contraseñas filtradas pendiente según plan. ESLint 9 retenido por incompatibilidad de plugins; revisar sin forzar.
 

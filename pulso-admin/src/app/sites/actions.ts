@@ -15,7 +15,7 @@ export async function saveSite(_previous:SiteResult,form:FormData):Promise<SiteR
  try{
   const client=await createClient();
   const {data,error}=await client.rpc(activation?"pulso_set_site_activation":"pulso_save_site_details",input);
-  if(error)return {error:error.code==="42501"?"No tienes autorización.":error.message.includes("site_changed")?"La sede cambió. Regresa al detalle y revisa su estado.":error.message.includes("site_active_assignments")?"Desactiva primero las asignaciones de acceso de esta sede.":error.code==="22023"?"Revisa los datos ingresados.":"No pudimos confirmar el cambio. Revisa la sede antes de reintentar."};
+  if(error)return {error:error.message.includes("site_identity_readonly")?"La identidad de la sede se administra desde la autoridad empresarial.":error.code==="42501"?"No tienes autorización.":error.message.includes("site_changed")?"La sede cambió. Regresa al detalle y revisa su estado.":error.message.includes("site_active_assignments")?"Desactiva primero las asignaciones de acceso de esta sede.":error.code==="22023"?"Revisa los datos ingresados.":"No pudimos confirmar el cambio. Revisa la sede antes de reintentar."};
   id=data;
  }catch{return {error:"No pudimos confirmar el cambio. Revisa la sede antes de reintentar."};}
  if(!isSiteId(id))return {error:"No pudimos confirmar el cambio."};
